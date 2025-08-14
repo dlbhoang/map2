@@ -1,0 +1,89 @@
+{
+  "exportInfo": {
+    "application": "Ứng dụng Vẽ Tuyến đường",
+    "version": "2.0",
+    "exportDate": "2025-07-26T19:10:42.440Z",
+    "totalRoutes": 6,
+    "totalDistance": "12.56"
+  },
+  "routes": [
+    {
+      "id": 1753554654256,
+      "name": "Hùng Vương → Ông Ích Khiêm",
+      "startPoint": "Hùng Vương",
+      "endPoint": "Ông Ích Khiêm",
+      "blockName": "Khối Nghi Trượng",
+      "routeType": "driving",
+      "coordinates": [
+        [
+          21.03858457461593,
+          105.8355474472046
+        ],
+        [
+          21.035199862942957,
+          105.8347535133362
+        ],
+        [
+          21.03537010175718,
+          105.83380937576295
+        ],
+        [
+          21.037052451343722,
+          105.83417415618898
+        ]
+      ],
+      "distance": 0.6759369046619933,
+      "timestamp": "2025-07-26T18:30:54.256Z",
+      "color": "#00f900",
+      "metadata": {
+        "totalPoints": 4,
+        "estimatedDuration": 2,
+        "createdBy": "Ứng dụng Vẽ Tuyến đường",
+        "version": "2.0"
+      }
+    },
+    {
+      "id": 1753555969725,
+      "name": "Hùng Vương → Sân Vận Động ",
+      "startPoint": "Hùng Vương",
+      "endPoint": "Sân Vận Động ",
+      "blockName": "Khối Cờ Đảng",
+      "routeType": "driving",
+      "coordinates": [
+        [
+          21.0377534370248,
+          105.83546161651613
+        ],
+        [
+          21.031044030479837,
+          105.83397030830385
+        ],
+        [
+          21.032496101678795,
+          105.82907795906068
+        ],
+        [
+          21.030663485342902,
+          105.81603169441223
+        ],
+        [
+          21.03134446016467,
+          105.81326365470886
+        ],
+        [
+          21.036241118587668,
+          105.81486225128175
+        ]
+      ],
+      "distance": 3.530341932414402,
+      "timestamp": "2025-07-26T18:52:49.725Z",
+      "color": "#371a94",
+      "metadata": {
+        "totalPoints": 6,
+        "estimatedDuration": 11,
+        "createdBy": "Ứng dụng Vẽ Tuyến đường",
+        "version": "2.0"
+      }
+    }
+  ]
+} 

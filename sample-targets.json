@@ -1,0 +1,30 @@
+{
+  "exportInfo": {
+    "application": "Ứng dụng Vẽ Tuyến đường",
+    "version": "2.0",
+    "exportDate": "2024-01-15T10:30:00.000Z",
+    "totalTargets": 5
+  },
+  "targets": [
+    {
+      "name": "Trường Đại học Bách khoa Hà Nội",
+      "coords": [21.0065, 105.8433]
+    },
+    {
+      "name": "Bảo tàng Dân tộc học Việt Nam",
+      "coords": [21.0397, 105.7984]
+    },
+    {
+      "name": "Văn Miếu - Quốc Tử Giám",
+      "coords": [21.0234, 105.8342]
+    },
+    {
+      "name": "Hồ Hoàn Kiếm",
+      "coords": [21.0285, 105.8542]
+    },
+    {
+      "name": "Lăng Chủ tịch Hồ Chí Minh",
+      "coords": [21.0365, 105.8341]
+    }
+  ]
+} 

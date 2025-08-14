@@ -1,0 +1,249 @@
+{
+  "exportInfo": {
+    "application": "Ứng dụng Vẽ Tuyến đường",
+    "version": "2.0",
+    "exportDate": "2025-07-26T19:10:42.440Z",
+    "totalRoutes": 6,
+    "totalDistance": "12.56"
+  },
+  "routes": [
+    {
+      "id": 1753554654256,
+      "name": "Hùng Vương → Ông Ích Khiêm",
+      "startPoint": "Hùng Vương",
+      "endPoint": "Ông Ích Khiêm",
+      "blockName": "Khối Nghi Trượng",
+      "routeType": "driving",
+      "coordinates": [
+        [
+          21.03858457461593,
+          105.8355474472046
+        ],
+        [
+          21.035199862942957,
+          105.8347535133362
+        ],
+        [
+          21.03537010175718,
+          105.83380937576295
+        ],
+        [
+          21.037052451343722,
+          105.83417415618898
+        ]
+      ],
+      "distance": 0.6759369046619933,
+      "timestamp": "2025-07-26T18:30:54.256Z",
+      "color": "#00f900",
+      "metadata": {
+        "totalPoints": 4,
+        "estimatedDuration": 2,
+        "createdBy": "Ứng dụng Vẽ Tuyến đường",
+        "version": "2.0"
+      }
+    },
+    {
+      "id": 1753555969725,
+      "name": "Hùng Vương → Sân Vận Động ",
+      "startPoint": "Hùng Vương",
+      "endPoint": "Sân Vận Động ",
+      "blockName": "Khối Cờ Đảng",
+      "routeType": "driving",
+      "coordinates": [
+        [
+          21.0377534370248,
+          105.83546161651613
+        ],
+        [
+          21.031044030479837,
+          105.83397030830385
+        ],
+        [
+          21.032496101678795,
+          105.82907795906068
+        ],
+        [
+          21.030663485342902,
+          105.81603169441223
+        ],
+        [
+          21.03134446016467,
+          105.81326365470886
+        ],
+        [
+          21.036241118587668,
+          105.81486225128175
+        ]
+      ],
+      "distance": 3.530341932414402,
+      "timestamp": "2025-07-26T18:52:49.725Z",
+      "color": "#371a94",
+      "metadata": {
+        "totalPoints": 6,
+        "estimatedDuration": 11,
+        "createdBy": "Ứng dụng Vẽ Tuyến đường",
+        "version": "2.0"
+      }
+    },
+    {
+      "id": 1753556241626,
+      "name": "Hùng Vương → Quảng trương 19-8 ",
+      "startPoint": "Hùng Vương",
+      "endPoint": "Quảng trương 19-8 ",
+      "blockName": "Khối Quân đội",
+      "routeType": "driving",
+      "coordinates": [
+        [
+          21.03812394274615,
+          105.83548307418825
+        ],
+        [
+          21.03105399190934,
+          105.83402395248415
+        ],
+        [
+          21.028830793566033,
+          105.8414912223816
+        ],
+        [
+          21.0280696910174,
+          105.84415197372438
+        ],
+        [
+          21.025425830912457,
+          105.85342168807983
+        ],
+        [
+          21.0244546411457,
+          105.85689783096313
+        ]
+      ],
+      "distance": 3.2855541853742576,
+      "timestamp": "2025-07-26T18:57:21.626Z",
+      "color": "#a96800",
+      "metadata": {
+        "totalPoints": 6,
+        "estimatedDuration": 10,
+        "createdBy": "Ứng dụng Vẽ Tuyến đường",
+        "version": "2.0"
+      }
+    },
+    {
+      "id": 1753556625788,
+      "name": "Hùng Vương →  Công Viên thống nhất ",
+      "startPoint": "Hùng Vương",
+      "endPoint": " Công Viên thống nhất ",
+      "blockName": "Khối Quân đội",
+      "routeType": "driving",
+      "coordinates": [
+        [
+          21.037728417219363,
+          105.83533287048341
+        ],
+        [
+          21.03100394259309,
+          105.8340346813202
+        ],
+        [
+          21.02885097732772,
+          105.841560959816
+        ],
+        [
+          21.017449124952677,
+          105.84140539169313
+        ],
+        [
+          21.01736900296123,
+          105.84227442741395
+        ],
+        [
+          21.01732393432214,
+          105.84278404712677
+        ]
+      ],
+      "distance": 2.9884799361274523,
+      "timestamp": "2025-07-26T19:03:45.788Z",
+      "color": "#4d22b3",
+      "metadata": {
+        "totalPoints": 6,
+        "estimatedDuration": 9,
+        "createdBy": "Ứng dụng Vẽ Tuyến đường",
+        "version": "2.0"
+      }
+    },
+    {
+      "id": 1753556851806,
+      "name": "Hùng Vương → Sân Vận Động Hàng Đẫy",
+      "startPoint": "Hùng Vương",
+      "endPoint": "Sân Vận Động Hàng Đẫy",
+      "blockName": "Khối Quần chúng",
+      "routeType": "driving",
+      "coordinates": [
+        [
+          21.038073884442337,
+          105.83538651466371
+        ],
+        [
+          21.03217560128318,
+          105.83422780036926
+        ],
+        [
+          21.030993914286228,
+          105.83402395248415
+        ],
+        [
+          21.03038303852045,
+          105.8338737487793
+        ],
+        [
+          21.030663440822224,
+          105.83318710327148
+        ]
+      ],
+      "distance": 0.9473631239976417,
+      "timestamp": "2025-07-26T19:07:31.806Z",
+      "color": "#791a3e",
+      "metadata": {
+        "totalPoints": 5,
+        "estimatedDuration": 3,
+        "createdBy": "Ứng dụng Vẽ Tuyến đường",
+        "version": "2.0"
+      }
+    },
+    {
+      "id": 1753557031206,
+      "name": "Hùng Vương → Trịnh Hoài Đức",
+      "startPoint": "Hùng Vương",
+      "endPoint": "Trịnh Hoài Đức",
+      "blockName": "Khối Xe Mô Hình",
+      "routeType": "driving",
+      "coordinates": [
+        [
+          21.03848439143038,
+          105.83555817604066
+        ],
+        [
+          21.03105394217297,
+          105.83399176597597
+        ],
+        [
+          21.031354515085717,
+          105.83272576332094
+        ],
+        [
+          21.03001259122804,
+          105.83224296569826
+        ]
+      ],
+      "distance": 1.135053777644723,
+      "timestamp": "2025-07-26T19:10:31.206Z",
+      "color": "#0433ff",
+      "metadata": {
+        "totalPoints": 4,
+        "estimatedDuration": 3,
+        "createdBy": "Ứng dụng Vẽ Tuyến đường",
+        "version": "2.0"
+      }
+    }
+  ]
+}

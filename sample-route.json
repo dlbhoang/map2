@@ -1,0 +1,50 @@
+{
+  "startPoint": "Đường Hùng Vương",
+  "endPoint": "Phố Lê Hồng Phong",
+  "routeType": "walking",
+  "coordinates": [
+    [21.0375, 105.8342],
+    [21.0372, 105.8340],
+    [21.0368, 105.8338],
+    [21.0365, 105.8336],
+    [21.0362, 105.8334],
+    [21.0359, 105.8332],
+    [21.0356, 105.8330],
+    [21.0353, 105.8332],
+    [21.0350, 105.8334]
+  ],
+  "distance": 0.28,
+  "timestamp": "2024-01-15T10:30:00.000Z",
+  "description": "Tuyến đường từ Đường Hùng Vương, rẽ phải vào Phố Chùa Một Cột, rồi rẽ trái vào Phố Lê Hồng Phong",
+  "waypoints": [
+    {
+      "name": "Đường Hùng Vương",
+      "type": "start",
+      "coordinates": [21.0375, 105.8342],
+      "description": "Điểm bắt đầu trước Lăng Chủ tịch Hồ Chí Minh"
+    },
+    {
+      "name": "Phố Chùa Một Cột",
+      "type": "turn",
+      "coordinates": [21.0365, 105.8336],
+      "description": "Rẽ phải từ Đường Hùng Vương vào Phố Chùa Một Cột"
+    },
+    {
+      "name": "Phố Lê Hồng Phong",
+      "type": "end",
+      "coordinates": [21.0350, 105.8334],
+      "description": "Điểm kết thúc tại Phố Lê Hồng Phong"
+    }
+  ],
+  "metadata": {
+    "createdBy": "Ứng dụng Vẽ Tuyến đường",
+    "version": "1.0",
+    "area": "Ba Đình, Hà Nội",
+    "landmarks": [
+      "Lăng Chủ tịch Hồ Chí Minh",
+      "Đại sứ quán Canada",
+      "Đại sứ quán Slovakia",
+      "Bộ Tư lệnh Lăng Chủ tịch Hồ Chí Minh"
+    ]
+  }
+} 

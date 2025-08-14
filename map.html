@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản đồ Diễu binh, Diễu hành A80</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f8fafc;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+      background-color: #1e3a8a;
+      color: white;
+    }
+
+    #map {
+      height: 90vh;
+      width: 100%;
+    }
+
+    .leaflet-popup-content {
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bản đồ Diễu binh, Diễu hành A80</h1>
+    <p>Các tuyến đường và địa điểm tập kết sự kiện diễu binh tại Hà Nội</p>
+  </header>
+
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Khởi tạo bản đồ
+    var map = L.map('map').setView([21.030653, 105.84713], 13);
+
+    // Thêm tile nền
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Danh sách tuyến đường
+    var routes = [
+      {
+        name: "Tuyến số 1",
+        color: "red",
+        coords: [
+          [21.030653, 105.84713],
+          [21.034381, 105.825855],
+          [21.036942, 105.812568]
+        ]
+      },
+      {
+        name: "Tuyến số 2",
+        color: "blue",
+        coords: [
+          [21.030653, 105.84713],
+          [21.02679, 105.84334],
+          [21.025256, 105.85661]
+        ]
+      },
+      {
+        name: "Tuyến số 3",
+        color: "green",
+        coords: [
+          [21.030653, 105.84713],
+          [21.0283, 105.8406],
+          [21.0188, 105.8443]
+        ]
+      }
+    ];
+
+    routes.forEach(function (route) {
+      L.polyline(route.coords, {
+        color: route.color,
+        weight: 5
+      }).addTo(map).bindPopup(route.name);
+    });
+
+    // Danh sách điểm tập kết
+    var points = [
+      {
+        name: "SVĐ Quần Ngựa",
+        position: [21.036942, 105.812568],
+        description: "Tập kết khối Cờ Đảng và khối quân đội - tuyến số 1"
+      },
+      {
+        name: "Quảng trường CMT8",
+        position: [21.025256, 105.85661],
+        description: "Tập kết khối quân đội - tuyến số 2"
+      },
+      {
+        name: "Công viên Thống Nhất",
+        position: [21.0188, 105.8443],
+        description: "Tập kết khối công an - tuyến số 3"
+      },
+      {
+        name: "SVĐ Hàng Đẫy",
+        position: [21.0333, 105.8321],
+        description: "Tập kết khối diễu hành quần chúng"
+      },
+      {
+        name: "Đường Ông Ích Khiêm",
+        position: [21.0348, 105.8371],
+        description: "Tập kết xe Nghi trượng"
+      },
+      {
+        name: "Triệu Việt Vương",
+        position: [21.0121, 105.8522],
+        description: "Tập kết xe mô hình biểu tượng"
+      }
+    ];
+
+    points.forEach(function (p) {
+      L.marker(p.position).addTo(map)
+        .bindPopup("<strong>" + p.name + "</strong><br>" + p.description);
+    });
+  </script>
+</body>
+</html>
