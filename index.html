@@ -8,9 +8,18 @@
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"
+  />
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   ></script>
+  <script src="js/geocode.js"></script>
+  <script
+    src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"
+  ></script>
+  <script src="js/caravan.js"></script>
   <style>
     * {
       margin: 0;
@@ -44,66 +53,7 @@
       transition: all 0.3s ease;
     }
     
-    /* Responsive cho điện thoại */
-    @media (max-width: 768px) {
-      .control-panel {
-        max-width: calc(100vw - 20px);
-        max-height: 80vh;
-        padding: 12px;
-        font-size: 14px;
-      }
-      
-      .control-panel h3 {
-        font-size: 16px;
-        margin-bottom: 12px;
-      }
-      
-      .input-group label {
-        font-size: 12px;
-      }
-      
-      .input-group input, .input-group select {
-        padding: 10px;
-        font-size: 14px;
-      }
-      
-      .btn {
-        padding: 10px 8px;
-        font-size: 11px;
-        min-width: 70px;
-      }
-      
-      .button-group {
-        gap: 3px;
-        margin: 8px 0;
-      }
-      
-      .map-style-selector {
-        top: 5px;
-        right: 5px;
-        padding: 8px;
-      }
-      
-      .map-style-selector select {
-        font-size: 12px;
-        padding: 6px;
-      }
-      
-      .legend {
-        bottom: 60px;
-        right: 10px;
-        max-width: 200px;
-        padding: 8px;
-      }
-      
-      .status-bar {
-        bottom: 5px;
-        right: 5px;
-        max-width: calc(100vw - 20px);
-        font-size: 11px;
-        padding: 6px 10px;
-      }
-    }
+    
     
     /* Ẩn control panel trên điện thoại khi không cần thiết */
     .control-panel.collapsed {
@@ -248,43 +198,17 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     }
     
-    .legend {
-      position: absolute;
-      bottom: 80px;
-      right: 20px;
-      z-index: 1000;
-      background: white;
-      padding: 10px;
-      border-radius: 5px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-      max-width: 250px;
-      max-height: 300px;
-      overflow-y: auto;
-    }
-    
-    .legend-item {
-      display: flex;
-      align-items: center;
-      margin: 5px 0;
-      font-size: 12px;
-    }
-    
-    .legend-color {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      margin-right: 8px;
-      border: 2px solid #333;
-    }
+
     
     /* CSS cho label cố định */
     .label-icon {
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
     }
     
     .label-icon div {
       pointer-events: auto;
-      transition: box-shadow 0.3s ease;
+      transition: all 0.3s ease;
       /* Đảm bảo label luôn hiển thị rõ ràng */
       font-size: 12px !important;
       font-weight: bold !important;
@@ -294,15 +218,92 @@
     
     .label-icon div:hover {
       box-shadow: 0 6px 16px rgba(0,0,0,0.6) !important;
+      transform: scale(1.05) !important;
     }
     
-    /* Responsive cho label trên mobile */
-    @media (max-width: 768px) {
-      .label-icon div {
-        font-size: 10px !important;
-        padding: 4px 8px !important;
-        min-width: 120px !important;
-      }
+    /* CSS cho smart label có thể click */
+    .smart-label {
+      position: relative;
+      z-index: 1000;
+      cursor: pointer;
+    }
+    
+    .smart-label .label-content {
+      position: absolute;
+      background: var(--label-color);
+      color: white;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+      min-width: 120px;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      border: 2px solid white;
+      border-radius: 4px;
+      z-index: 1001;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .smart-label .label-content:hover {
+      transform: translate(-50%, -50%) scale(1.1) !important;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5) !important;
+      filter: brightness(1.1);
+    }
+    
+    .smart-label .label-connector {
+      position: absolute;
+      background: var(--label-color);
+      height: 2px;
+      z-index: 1000;
+    }
+    
+    .smart-label.triangle .label-content {
+      clip-path: polygon(0% 0%, 85% 0%, 100% 50%, 85% 100%, 0% 100%);
+    }
+    
+    .smart-label.rectangle .label-content {
+      border-radius: 4px;
+    }
+    
+    
+    
+    /* CSS cho smart positioning - ngăn chặn overlap */
+    .smart-label {
+      position: relative;
+      z-index: 1000;
+    }
+    
+    .smart-label .label-content {
+      position: absolute;
+      background: var(--label-color);
+      color: white;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+      min-width: 120px;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      border: 2px solid white;
+      border-radius: 4px;
+      z-index: 1001;
+    }
+    
+    .smart-label .label-connector {
+      position: absolute;
+      background: var(--label-color);
+      height: 2px;
+      z-index: 1000;
+    }
+    
+    .smart-label.triangle .label-content {
+      clip-path: polygon(0% 0%, 85% 0%, 100% 50%, 85% 100%, 0% 100%);
+    }
+    
+    .smart-label.rectangle .label-content {
+      border-radius: 4px;
     }
     
     .status-bar {
@@ -443,6 +444,36 @@
       100% { transform: translateX(-50%) scaleX(0.8); }
     }
     
+    /* Animation cho mũi tên hướng di chuyển */
+    @keyframes arrowPulse {
+      0% { 
+        transform: rotate(var(--angle)) scale(1);
+        opacity: 0.8;
+      }
+      50% { 
+        transform: rotate(var(--angle)) scale(1.2);
+        opacity: 1;
+      }
+      100% { 
+        transform: rotate(var(--angle)) scale(1);
+        opacity: 0.8;
+      }
+    }
+    
+    /* Style cho icon hướng di chuyển */
+    .direction-arrow {
+      pointer-events: none;
+    }
+    
+    .direction-arrow div {
+      transition: all 0.3s ease;
+    }
+    
+    .direction-arrow:hover div {
+      transform: scale(1.3) rotate(var(--angle));
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    }
+    
     /* Biểu tượng người di chuyển (giữ lại cho tương thích) */
     .person-marker {
       position: absolute;
@@ -493,40 +524,7 @@
       100% { transform: translateY(-3px); }
     }
     
-    /* Nút toggle control panel cho điện thoại */
-    .toggle-controls {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 1002;
-      background: #007cbf;
-      color: white;
-      border: none;
-      border-radius: 50%;
-      width: 50px;
-      height: 50px;
-      font-size: 20px;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.3s ease;
-    }
     
-    @media (max-width: 768px) {
-      .toggle-controls {
-        display: flex;
-      }
-      
-      .control-panel {
-        left: -320px;
-      }
-      
-      .control-panel.show {
-        left: 10px;
-      }
-    }
     
     /* Animation cho người di chuyển */
     .person-walking {
@@ -556,6 +554,43 @@
       0% { transform: translateX(-50%) scaleX(1); }
       100% { transform: translateX(-50%) scaleX(0.8); }
     }
+    
+    /* Nút ẩn/hiện panel cho desktop */
+    .toggle-panel-desktop {
+      position: absolute;
+      top: 10px;
+      left: 320px;
+      z-index: 1002;
+      background: #007cbf;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+    
+    .toggle-panel-desktop:hover {
+      background: #005a8b;
+      transform: scale(1.1);
+    }
+    
+    /* Ẩn panel khi không cần thiết */
+    .control-panel.hidden {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    
+    /* Điều chỉnh vị trí nút khi panel ẩn */
+    .control-panel.hidden + .toggle-panel-desktop {
+      left: 10px;
+    }
   </style>
 </head>
 <body>
@@ -564,6 +599,11 @@
   <!-- Nút toggle controls cho điện thoại -->
   <button class="toggle-controls" onclick="toggleControlPanel()" id="toggleBtn">
     ☰
+  </button>
+  
+  <!-- Nút ẩn/hiện panel cho desktop -->
+  <button class="toggle-panel-desktop" onclick="togglePanelVisibility()" id="togglePanelBtn">
+    ◀
   </button>
   
   <!-- Panel điều khiển chính -->
@@ -637,6 +677,7 @@
     
     <div class="button-group">
       <button class="btn btn-danger" onclick="clearAllRoutes()">🗑️ Xóa tất cả</button>
+      <button class="btn btn-success" onclick="loadAndDrawPredefinedRoutes()">📂 Tải sẵn tuyến đường</button>
     </div>
     
     <div class="input-group">
@@ -648,11 +689,31 @@
     
     <div class="button-group">
       <button class="btn btn-primary" onclick="checkNearbyTargets()">🔍 Tìm mục tiêu gần</button>
+      <button class="btn btn-info" onclick="checkNearbyTargetsWithCustomDistance()">🔍 Tìm mục tiêu (tùy chỉnh)</button>
     </div>
     
     <div class="button-group">
       <button class="btn btn-success" onclick="showAllTargets()">🏢 Hiển thị tất cả mục tiêu</button>
       <button class="btn btn-warning" onclick="hideAllTargets()">🙈 Ẩn mục tiêu</button>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn btn-info" onclick="fitMapToAllTargets()">🎯 Thu nhỏ theo mục tiêu</button>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn btn-info" onclick="toggleDirectionIcons()" id="directionBtn">🧭 Hiển thị hướng di chuyển</button>
+    </div>
+    
+    <div class="input-group">
+      <label>Loại icon hướng:</label>
+      <select id="directionIconType" onchange="changeDirectionIconType()">
+        <option value="arrow">➡️ Mũi tên</option>
+        <option value="car">🚗 Xe hơi</option>
+        <option value="person">🚶 Người đi bộ</option>
+        <option value="bicycle">🚴 Xe đạp</option>
+        <option value="motorcycle">🏍️ Xe máy</option>
+      </select>
     </div>
     
     <div class="button-group">
@@ -670,10 +731,43 @@
     <div class="button-group">
       <button class="btn btn-info" onclick="fitToOverview()">🌍 Xem tổng quan</button>
       <button class="btn btn-warning" onclick="fitToRoute()">🎯 Xem tuyến đường</button>
+      <button class="btn btn-primary" onclick="fitToAllRoutes()">🔍 Thu nhỏ theo tuyến</button>
     </div>
     
     <div class="button-group">
+      <button class="btn btn-success" onclick="autoFitToCurrentRoute()">🎯 Tự động thu nhỏ tuyến hiện tại</button>
+      <button class="btn btn-info" onclick="smartFitToRoute()">🧠 Thu nhỏ thông minh</button>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn btn-success" onclick="toggleAutoFit()" id="autoFitBtn">🔧 Tự động thu nhỏ (BẬT)</button>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn btn-warning" onclick="fitToSelectedRoute()">📋 Thu nhỏ theo tuyến đã chọn</button>
+      <button class="btn btn-info" onclick="showAutoFitStats()">📊 Thống kê thu nhỏ</button>
+    </div>
+
+      <div class="input-group">
+        <label>Chỉ đường (giống Google Maps):</label>
+        <input id="directionsStart" type="text" placeholder="Điểm bắt đầu (địa chỉ hoặc tọa độ)" />
+        <input id="directionsEnd" type="text" placeholder="Điểm đến (địa chỉ hoặc tọa độ)" />
+        <select id="directionsProfile">
+          <option value="car">🚗 Đi ô tô</option>
+          <option value="foot">🚶 Đi bộ</option>
+          <option value="bike">🚴 Xe đạp</option>
+        </select>
+        <div class="button-group">
+          <button class="btn btn-primary" onclick="searchDirections()">🧭 Tìm đường</button>
+          <button class="btn btn-warning" onclick="clearDirections()">🗑️ Xóa chỉ đường</button>
+        </div>
+      </div>
+    
+
+    
+    <div class="button-group">
       <button class="btn btn-success" onclick="toggleDetailView()" id="detailViewBtn">🔍 Chế độ chi tiết</button>
+      <button class="btn btn-info" onclick="togglePerformanceMode()" id="performanceBtn">⚡ Hiệu suất cao (BẬT)</button>
     </div>
     
     <div class="button-group">
@@ -748,20 +842,84 @@
       </select>
     </div>
     
+    
+    <!-- Tính năng Khối người di chuyển -->
+    <h3 style="margin-top: 20px; color: #ff6b35; border-bottom: 2px solid #ff6b35;">🚶 Khối người di chuyển</h3>
+    
+    <div class="button-group">
+      <button class="btn btn-info" onclick="toggleCaravan()" id="caravanBtn">🚶 Hiển thị Khối người</button>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn btn-warning" onclick="startCaravanMovement()" id="startCaravanBtn">▶️ Bắt đầu Khối</button>
+      <button class="btn btn-danger" onclick="stopCaravanMovement()" id="stopCaravanBtn">⏹️ Dừng Khối</button>
+      <button class="btn btn-info" onclick="toggleLiveDrawingMode()" id="liveDrawingBtn">🎨 Vẽ trực tiếp (TẮT)</button>
+      <button class="btn btn-success" onclick="toggleRealTimeDrawing()" id="realTimeDrawingBtn">🎯 Vẽ theo thời gian thực (TẮT)</button>
+    </div>
+    
     <div class="input-group">
-      <label>Độ rộng vệt:</label>
-      <input type="range" id="trailWidth" min="2" max="10" value="4" onchange="changeTrailWidth()" style="width: 100%;">
-      <span id="trailWidthValue">4px</span>
+      <label>Loại icon Khối:</label>
+      <select id="caravanIconType" onchange="changeCaravanIconType()">
+        <option value="person">🚶 Người đi bộ</option>
+        <option value="group">👥 Nhóm người</option>
+        <option value="family">👨‍👩‍👧‍👦 Gia đình</option>
+        <option value="students">👨‍🎓 Học sinh</option>
+        <option value="tourists">🧳 Du lịch</option>
+        <option value="workers">👷 Công nhân</option>
+        <option value="soldiers">💂 Bộ đội</option>
+        <option value="doctors">👨‍⚕️ Bác sĩ</option>
+        <option value="teachers">👩‍🏫 Giáo viên</option>
+        <option value="car">🚗 Xe hơi</option>
+        <option value="taxi">🚕 Taxi</option>
+        <option value="bicycle">🚴 Xe đạp</option>
+        <option value="motorcycle">🏍️ Xe máy</option>
+        <option value="bike">🛵 Xe máy điện</option>
+        <option value="bus">🚌 Xe buýt</option>
+        <option value="truck">🚛 Xe tải</option>
+        <option value="van">🚐 Xe tải nhỏ</option>
+        <option value="delivery">📦 Giao hàng</option>
+        <option value="ambulance">🚑 Xe cứu thương</option>
+        <option value="police">🚓 Xe cảnh sát</option>
+        <option value="fire">🚒 Xe cứu hỏa</option>
+        <option value="train">🚆 Tàu hỏa</option>
+        <option value="boat">🚤 Thuyền</option>
+        <option value="helicopter">🚁 Máy bay trực thăng</option>
+        <option value="plane">✈️ Máy bay</option>
+      </select>
+    </div>
+    
+    <div class="input-group">
+      <label>Số lượng người:</label>
+      <input type="range" id="caravanSize" min="3" max="10" value="5" onchange="changeCaravanSize()" style="width: 100%;">
+      <span id="caravanSizeValue">5 người</span>
+    </div>
+    
+    <div class="input-group">
+      <label>Tốc độ Khối:</label>
+      <select id="caravanSpeed" onchange="changeCaravanSpeed()">
+        <option value="2000">🐌 Chậm (2s/điểm)</option>
+        <option value="1000" selected>🚶 Bình thường (1s/điểm)</option>
+        <option value="500">🏃 Nhanh (0.5s/điểm)</option>
+        <option value="200">⚡ Rất nhanh (0.2s/điểm)</option>
+      </select>
     </div>
     
     <div class="button-group">
-      <button class="btn btn-success" onclick="saveTrailAsRoute()" id="saveTrailBtn">💾 Lưu vệt</button>
-      <button class="btn btn-danger" onclick="clearTrail()" id="clearTrailBtn">🗑️ Xóa vệt</button>
+      <button class="btn btn-success" onclick="saveCaravanTrailAsRoute()" id="saveCaravanTrailBtn">💾 Lưu vệt Khối</button>
+      <button class="btn btn-danger" onclick="clearCaravanTrail()" id="clearCaravanTrailBtn">🗑️ Xóa vệt Khối</button>
     </div>
     
     <div class="button-group">
-      <button class="btn btn-warning" onclick="resetPersonPosition()" id="resetBtn">🔄 Reset vị trí</button>
-      <button class="btn btn-primary" onclick="showTrailInfo()" id="infoBtn">ℹ️ Thông tin vệt</button>
+      <button class="btn btn-warning" onclick="resetCaravanPosition()" id="resetCaravanBtn">🔄 Reset Khối</button>
+      <button class="btn btn-primary" onclick="showCaravanInfo()" id="caravanInfoBtn">ℹ️ Thông tin Khối</button>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn btn-info" onclick="resetCaravanIconType()" id="resetIconBtn">🔄 Reset loại icon</button>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn btn-success" onclick="moveCaravanToRouteStart()" id="moveToStartBtn">🎯 Di chuyển về điểm bắt đầu</button>
     </div>
     
     <div class="route-info" id="routeInfo" style="display: none;">
@@ -792,45 +950,7 @@
     </select>
   </div>
   
-  <!-- Chú thích -->
-  <div class="legend" id="legend">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-      <h4 style="margin: 0;">📋 Chú thích</h4>
-      <button onclick="toggleLegend()" style="background: none; border: none; cursor: pointer; font-size: 16px; color: #666;">👁️</button>
-    </div>
-    <div id="legendContent">
-      <div class="legend-item">
-        <div class="legend-color" style="background: #28a745;"></div>
-        <span>Điểm bắt đầu</span>
-      </div>
-      <div class="legend-item">
-        <div class="legend-color" style="background: #dc3545;"></div>
-        <span>Điểm kết thúc</span>
-      </div>
-      <div class="legend-item">
-        <div class="legend-color" style="background: #007cbf;"></div>
-        <span>Điểm trung gian</span>
-      </div>
-      <div class="legend-item">
-        <div class="legend-color" style="background: #ffc107;"></div>
-        <span>Tuyến đường</span>
-      </div>
-      <div class="legend-item">
-        <div class="legend-color" style="background: #dc3545; width: 36px; height: 36px; border: 4px solid white; position: relative;">
-          <div style="position: absolute; top: -4px; right: -4px; background: #dc3545; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">1</div>
-        </div>
-        <span>Mục tiêu (🎯)</span>
-      </div>
-      <div class="legend-item">
-        <div class="legend-color" style="background: #4CAF50; width: 40px; height: 40px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; border: 4px solid white; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; font-weight: bold;">👥</div>
-        <span>Người vẽ đường</span>
-      </div>
-      <div class="legend-item">
-        <div class="legend-color" style="background: #ff6b6b; width: 36px; height: 4px; border-radius: 2px;"></div>
-        <span>Vệt di chuyển</span>
-      </div>
-    </div>
-  </div>
+
   
   <!-- Thanh trạng thái -->
   <div class="status-bar" id="statusBar">
@@ -860,6 +980,16 @@
     // Thêm layer mặc định
     mapLayers.osm.addTo(map);
     
+    // Tạo pane riêng cho tuyến đường để luôn hiển thị trên mục tiêu
+    map.createPane('routesPane');
+    map.getPane('routesPane').style.zIndex = 650;
+    map.getPane('routesPane').style.pointerEvents = 'auto';
+    
+    // Tạo pane riêng cho nhãn mục tiêu để luôn hiển thị trên tuyến đường
+    map.createPane('labelsPane');
+    map.getPane('labelsPane').style.zIndex = 700;
+    map.getPane('labelsPane').style.pointerEvents = 'auto';
+    
     // Biến quản lý
     let isDrawingMode = false;
     let currentRoute = [];
@@ -877,6 +1007,14 @@
     let streetViewMode = true; // Chế độ hiển thị đường phố rõ ràng
     let allRoutesVisible = false; // Trạng thái hiển thị tất cả tuyến đường
     let allRoutePolylines = []; // Mảng lưu tất cả polyline của tuyến đường
+    let directionsControl = null; // Điều khiển chỉ đường
+    let directionsMarker = null; // Icon di chuyển theo tuyến chỉ đường
+    let directionsAnimTimer = null; // Timer animation
+    let directionsAnimIndex = 0; // Chỉ số hiện tại
+    let directionsAnimCoords = []; // Tập toạ độ của tuyến
+    let directionsAnimSpeedMs = 40; // Tốc độ animation (ms mỗi điểm)
+    let autoFitEnabled = true; // Chế độ tự động thu nhỏ giao diện
+    let highPerformanceMode = true; // Chế độ hiệu suất cao
     
     // Biến cho biểu tượng người di chuyển tạo vệt
     let personMarker = null; // Biểu tượng người di chuyển
@@ -893,6 +1031,20 @@
     let isPersonVisible = false; // Trạng thái hiển thị người
     let isPersonAnimating = false; // Trạng thái animation
     let personCurrentIndex = 0; // Index hiện tại của người trên tuyến đường
+    
+    // Biến cho Khối người di chuyển
+    let caravanMarkers = []; // Mảng các marker Khối người
+    let caravanTrail = []; // Vệt của Khối người
+    let caravanPolyline = null; // Polyline của vệt Khối người
+    let isCaravanMoving = false; // Trạng thái di chuyển
+    let caravanSpeed = 1000; // Tốc độ di chuyển (ms)
+    let caravanSize = 5; // Số lượng người trong Khối
+    let caravanColor = '#ff6b35'; // Màu của Khối người
+    let caravanTrailColor = '#ff6b35'; // Màu vệt
+    let caravanIconType = 'person'; // Loại icon Khối mặc định
+    let caravanTrailWidth = 4; // Độ rộng vệt
+    let caravanCurrentIndex = 0; // Vị trí hiện tại trong tuyến đường
+    let caravanInterval = null; // Interval cho animation
     
     // Danh sách các mục tiêu với tọa độ ước tính
     const targets = [
@@ -918,6 +1070,14 @@
       { name: "49 P. Lý Thái Tổ", coords: [21.02733341013021, 105.85657972270901] },
       { name: "28 Trần Hưng Đạo", coords: [21.02132739054037, 105.85537703225303] },
       { name: "504 P. Xã Đàn", coords: [21.017838625651773, 105.83084985339453] },
+      { name: "Thôn Đồng Nhân,Hải Bối,Đông Anh", coords: [21.117825812496633, 105.80496517846312] },
+      { name: "Vân Tảo,Thường Tín", coords: [20.869733765251418, 105.89452447326315] },
+      { name: "Thôn Yên Xá,Tân Triều,Thanh Trì", coords: [20.97091686262372, 105.79522080746395] },
+      { name: "Phú Cát,Quốc Oai", coords: [20.98104925471567, 105.55337742528742] },
+      { name: "Tổ 2,Tân Bình,Xuân Mai", coords: [20.900523463686863, 105.57343665164244] },
+      { name: "Đông Hội,Đông Anh", coords: [21.0850266088646, 105.8671488418432] },
+      
+      
     ];    
     
     // Hàm toggle control panel cho điện thoại
@@ -936,8 +1096,95 @@
       }
     }
     
+    // Hàm ẩn/hiện panel cho desktop
+    function togglePanelVisibility() {
+      const panel = document.getElementById('controlPanel');
+      const toggleBtn = document.getElementById('togglePanelBtn');
+      
+      if (panel.classList.contains('hidden')) {
+        panel.classList.remove('hidden');
+        toggleBtn.textContent = '◀';
+        toggleBtn.style.left = '320px';
+      } else {
+        panel.classList.add('hidden');
+        toggleBtn.textContent = '▶';
+        toggleBtn.style.left = '10px';
+      }
+    }
+    
+    // Hàm tự động vẽ sẵn các tuyến đường từ agents.json
+    async function loadAndDrawPredefinedRoutes() {
+      try {
+        const response = await fetch('agents.json');
+        if (!response.ok) {
+          console.log('Không tìm thấy file agents.json hoặc file trống');
+          return;
+        }
+        
+        const data = await response.json();
+        
+        if (data.routes && data.routes.length > 0) {
+          // Xóa các tuyến đường cũ
+          allRoutes = [];
+          
+          // Thêm các tuyến đường từ file
+          data.routes.forEach(route => {
+            const newRoute = {
+              id: route.id || Date.now() + Math.random(),
+              name: route.name || `${route.startPoint} → ${route.endPoint}`,
+              startPoint: route.startPoint || 'Điểm bắt đầu',
+              endPoint: route.endPoint || 'Điểm kết thúc',
+              blockName: route.blockName || 'Không có tên khối',
+              routeType: route.routeType || 'driving',
+              coordinates: route.coordinates || [],
+              distance: route.distance || 0,
+              timestamp: route.timestamp || new Date().toISOString(),
+              color: route.color || getRandomRouteColor(),
+              metadata: route.metadata || {
+                totalPoints: route.coordinates ? route.coordinates.length : 0,
+                estimatedDuration: Math.round((route.distance || 0) * 3),
+                createdBy: 'Ứng dụng Vẽ Tuyến đường',
+                version: '2.0'
+              }
+            };
+            
+            allRoutes.push(newRoute);
+          });
+          
+          // Cập nhật giao diện
+          updateRouteSelector();
+          updateRoutesList();
+          
+          // Không tự động hiển thị tuyến đường khi tải – giữ ẩn mặc định
+          const autoShowRoutesOnLoad = false;
+          if (autoShowRoutesOnLoad && allRoutes.length > 0) {
+            document.getElementById('routeSelector').value = 0;
+            switchRouteWithoutAutoMove();
+            showAllRoutes();
+          }
+
+          updateStatus(`✅ Đã tải sẵn ${allRoutes.length} tuyến đường từ agents.json (đang ẩn mặc định)`);
+          
+          // Bỏ hiển thị popup hướng dẫn sau khi tải
+          
+        } else {
+          console.log('File agents.json không có dữ liệu tuyến đường');
+        }
+      } catch (error) {
+        console.error('Lỗi khi tải file agents.json:', error);
+        updateStatus('❌ Lỗi khi tải file agents.json');
+      }
+    }
+    
     // Hàm tạo biểu tượng người di chuyển tạo vệt
     function createPersonMarker(coords) {
+      // Kiểm tra tọa độ hợp lệ
+      if (!coords || typeof coords[0] !== 'number' || typeof coords[1] !== 'number' || 
+          isNaN(coords[0]) || isNaN(coords[1])) {
+        console.error('Tọa độ không hợp lệ:', coords);
+        return null;
+      }
+      
       const personIcon = L.divIcon({
         className: 'person-marker',
         html: `
@@ -968,12 +1215,6 @@
           <p style="margin: 8px 0; font-size: 13px;"><strong>🚦 Trạng thái:</strong> ${isPersonMoving ? 'Đang di chuyển' : 'Đứng yên'}</p>
           <p style="margin: 8px 0; font-size: 13px;"><strong>📏 Độ dài vệt:</strong> ${personTrail.length} điểm</p>
           <p style="margin: 8px 0; font-size: 13px;"><strong>🎨 Màu vệt:</strong> <span style="color: ${trailColor}; font-weight: bold;">${trailColor}</span></p>
-          <div style="margin-top: 12px; padding: 10px; background: #e8f5e8; border-radius: 5px; font-size: 12px; color: #2e7d32; border-left: 4px solid #4CAF50;">
-            <strong>💡 Hướng dẫn:</strong><br>
-            • Kéo biểu tượng để di chuyển<br>
-            • Vệt sẽ được tạo theo đường đi<br>
-            • Sử dụng nút "▶️ Bắt đầu di chuyển" để tự động
-          </div>
         </div>
       `);
       
@@ -1075,13 +1316,18 @@
       if (!personMarker) {
         // Tạo biểu tượng người di chuyển
         const center = map.getCenter();
-        personMarker = createPersonMarker(center);
-        personTrail = [];
+        personMarker = createPersonMarker([center.lat, center.lng]);
         
-        btn.textContent = '👤 Ẩn người vẽ đường';
-        btn.classList.remove('btn-info');
-        btn.classList.add('btn-warning');
-        updateStatus('👤 Đã hiển thị người vẽ đường - Kéo để tạo vệt');
+        if (personMarker) {
+          personTrail = [];
+          
+          btn.textContent = '👤 Ẩn người vẽ đường';
+          btn.classList.remove('btn-info');
+          btn.classList.add('btn-warning');
+          updateStatus('👤 Đã hiển thị người vẽ đường - Kéo để tạo vệt');
+        } else {
+          updateStatus('❌ Lỗi: Không thể tạo người vẽ đường');
+        }
       } else {
         // Ẩn biểu tượng người và vệt
         if (personMarker) {
@@ -1141,6 +1387,13 @@
         
         // Thêm điểm vào vệt
         addTrailPoint(newPos);
+        
+        // Tự động thu nhỏ giao diện theo vệt mỗi 10 điểm (chỉ khi bật auto-fit)
+        if (personTrail.length % 10 === 0 && personTrail.length > 0 && autoFitEnabled) {
+          setTimeout(() => {
+            autoFitToCurrentRoute();
+          }, 100);
+        }
         
         updateStatus(`👤 Đang di chuyển tự động - Vệt: ${personTrail.length} điểm`);
       }, personSpeed);
@@ -1213,6 +1466,7 @@
       }
       
       routePolyline = L.polyline(currentRoute, {
+        pane: 'routesPane',
         color: trailColor,
         weight: trailWidth,
         opacity: 0.8,
@@ -1517,6 +1771,329 @@
       return totalDistance;
     }
     
+    // Hàm tính khoảng cách giữa 2 điểm
+    function calculateDistanceBetweenPoints(point1, point2) {
+      const lat1 = point1[0];
+      const lon1 = point1[1];
+      const lat2 = point2[0];
+      const lon2 = point2[1];
+      
+      const R = 6371000; // Bán kính Trái Đất (m)
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+    
+    // Hàm tính toán vị trí thông minh cho label để tránh overlap
+    function calculateSmartLabelPosition(targetCoords, existingPositions, targetIndex, totalTargets) {
+      // Các vị trí cơ bản có thể sử dụng
+      const basePositions = [
+        { x: 45, y: -5 },   // Phải
+        { x: -45, y: -5 },  // Trái
+        { x: 0, y: 45 },    // Dưới
+        { x: 0, y: -45 },   // Trên
+        { x: 60, y: -10 },  // Chéo phải
+        { x: -60, y: -10 }, // Chéo trái
+        { x: 45, y: 15 },   // Phải dưới
+        { x: -45, y: 15 },  // Trái dưới
+        { x: 30, y: -30 },  // Phải trên
+        { x: -30, y: -30 }, // Trái trên
+        { x: 50, y: 5 },    // Phải giữa
+        { x: -50, y: 5 },   // Trái giữa
+        { x: 0, y: 60 },    // Dưới xa
+        { x: 0, y: -60 },   // Trên xa
+        { x: 70, y: 0 }     // Phải xa
+      ];
+      
+      // Kiểm tra xem có target nào gần nhau không (trong phạm vi 100m)
+      const nearbyTargets = existingPositions.filter(pos => {
+        const distance = calculateDistanceBetweenPoints(targetCoords, pos.coords);
+        return distance < 100; // 100m
+      });
+      
+      if (nearbyTargets.length === 0) {
+        // Không có target gần, sử dụng vị trí cơ bản
+        return basePositions[targetIndex % basePositions.length];
+      }
+      
+      // Có target gần, tính toán vị trí thông minh
+      const usedPositions = nearbyTargets.map(pos => pos.position);
+      
+      // Tìm vị trí chưa được sử dụng
+      for (let i = 0; i < basePositions.length; i++) {
+        const position = basePositions[i];
+        const isUsed = usedPositions.some(used => 
+          Math.abs(used.x - position.x) < 20 && Math.abs(used.y - position.y) < 20
+        );
+        
+        if (!isUsed) {
+          return position;
+        }
+      }
+      
+      // Nếu tất cả vị trí đều đã được sử dụng, tạo vị trí mới
+      const angle = (targetIndex * 137.5) % 360; // Golden angle để phân bố đều
+      const radius = 50 + (targetIndex * 10); // Tăng bán kính theo thứ tự
+      
+      return {
+        x: Math.cos(angle * Math.PI / 180) * radius,
+        y: Math.sin(angle * Math.PI / 180) * radius
+      };
+    }
+    
+    // Hàm tạo label HTML với smart positioning (kèm số thứ tự)
+    function createSmartLabelHTML(targetName, targetColor, position, labelShape, labelNumber) {
+      const connectorLength = Math.abs(position.x) > 20 ? 20 : 15;
+      const connectorLeft = position.x > 0 ? '-20px' : '20px';
+      
+      if (labelShape === 'triangle') {
+        return `
+          <div class="smart-label triangle" style="--label-color: ${targetColor};">
+            <div class="label-connector" style="top: 50%; left: ${connectorLeft}; width: ${connectorLength}px; transform: translateY(-50%);"></div>
+            <div class="label-content" style="left: ${position.x}px; top: ${position.y}px; transform: translate(-50%, -50%);" onclick="showTargetInfoFromLabel(this, '${targetName}', '${targetColor}')">
+              <div style="display: inline-flex; align-items: center; gap: 6px;">
+                <div style="background: ${targetColor}; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${labelNumber}</div>
+                <span>${targetName}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="smart-label rectangle" style="--label-color: ${targetColor};">
+            <div class="label-connector" style="top: 50%; left: ${connectorLeft}; width: ${connectorLength}px; transform: translateY(-50%);"></div>
+            <div class="label-content" style="left: ${position.x}px; top: ${position.y}px; transform: translate(-50%, -50%);" onclick="showTargetInfoFromLabel(this, '${targetName}', '${targetColor}')">
+              <div style="display: inline-flex; align-items: center; gap: 6px;">
+                <div style="background: ${targetColor}; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${labelNumber}</div>
+                <span>${targetName}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+    
+    // Hàm hiển thị thông tin mục tiêu khi click vào label
+    function showTargetInfoFromLabel(labelElement, targetName, targetColor) {
+      // Tìm target trong danh sách targets
+      const target = targets.find(t => t.name === targetName);
+      if (!target) {
+        console.error('Không tìm thấy target:', targetName);
+        return;
+      }
+      
+      // Tính khoảng cách đến tuyến đường hiện tại (nếu có)
+      let distanceInfo = '';
+      if (currentRoute.length >= 2) {
+        let minDistance = Infinity;
+        
+        // Tìm khoảng cách ngắn nhất từ mục tiêu đến bất kỳ điểm nào trên tuyến đường
+        currentRoute.forEach(routePoint => {
+          const distance = calculateDistanceBetweenPoints(routePoint, target.coords);
+          if (distance < minDistance) {
+            minDistance = distance;
+          }
+        });
+        
+        const distanceText = minDistance < 1000 ? 
+          `${minDistance.toFixed(0)} m` : 
+          `${(minDistance / 1000).toFixed(2)} km`;
+        
+        distanceInfo = `
+          <div style="padding: 12px; background: #e8f5e8; border-radius: 8px; border-left: 5px solid #28a745; margin-bottom: 15px;">
+            <strong style="color: #28a745; font-size: 14px;">📏 Khoảng cách đến tuyến đường:</strong><br>
+            <span style="font-size: 16px; font-weight: bold; color: #28a745;">${distanceText}</span><br>
+            <span style="font-size: 12px; color: #666;">Khoảng cách ngắn nhất từ mục tiêu đến tuyến đường hiện tại</span>
+          </div>
+        `;
+      } else {
+        // Tính khoảng cách từ mục tiêu đến trung tâm bản đồ hiện tại
+        const mapCenter = map.getCenter();
+        const distanceToCenter = calculateDistanceBetweenPoints([mapCenter.lat, mapCenter.lng], target.coords);
+        const distanceText = distanceToCenter < 1000 ? 
+          `${distanceToCenter.toFixed(0)} m` : 
+          `${(distanceToCenter / 1000).toFixed(2)} km`;
+        
+        distanceInfo = `
+          <div style="padding: 12px; background: #fff3cd; border-radius: 8px; border-left: 5px solid #ffc107; margin-bottom: 15px;">
+            <strong style="color: #ffc107; font-size: 14px;">📏 Khoảng cách đến trung tâm bản đồ:</strong><br>
+            <span style="font-size: 16px; font-weight: bold; color: #ffc107;">${distanceText}</span><br>
+            <span style="font-size: 12px; color: #666;">Khoảng cách từ mục tiêu đến vị trí trung tâm bản đồ hiện tại</span>
+          </div>
+        `;
+      }
+      
+      // Tạo popup thông tin chi tiết
+      const popupContent = `
+        <div style="min-width: 350px; padding: 15px;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 3px solid ${targetColor};">
+            <div style="background: ${targetColor}; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+              🎯
+            </div>
+            <div>
+              <h3 style="margin: 0; color: ${targetColor}; font-size: 18px; font-weight: bold;">${target.name}</h3>
+              <p style="margin: 5px 0 0 0; font-size: 14px; color: #666;">Mục tiêu quan trọng</p>
+            </div>
+          </div>
+          
+          ${distanceInfo}
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px;">
+            <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; border-left: 5px solid ${targetColor};">
+              <strong style="color: ${targetColor}; font-size: 14px;">📍 Tọa độ:</strong><br>
+              <span style="font-size: 13px; font-family: monospace;">${target.coords[0].toFixed(6)}<br>${target.coords[1].toFixed(6)}</span>
+            </div>
+            <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; border-left: 5px solid ${targetColor};">
+              <strong style="color: ${targetColor}; font-size: 14px;">🎯 Loại:</strong><br>
+              <span style="font-size: 13px;">Mục tiêu quan trọng<br>Trạng thái: Hoạt động</span>
+            </div>
+          </div>
+          
+          <div style="padding: 12px; background: ${targetColor}15; border-radius: 8px; font-size: 13px; color: #333; border-left: 5px solid ${targetColor}; margin-bottom: 15px;">
+            <strong style="color: ${targetColor};">💡 Thông tin bổ sung:</strong><br>
+            • Label màu <span style="color: ${targetColor}; font-weight: bold;">${targetColor}</span> tương ứng với mục tiêu này<br>
+            • Click vào label để xem thông tin chi tiết<br>
+            • Có thể click vào icon để xem thông tin tương tự<br>
+            • Vị trí label được tính toán thông minh để tránh chồng lấp<br>
+            • Khoảng cách được tính từ mục tiêu đến tuyến đường gần nhất
+          </div>
+          
+          <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <button onclick="map.setView([${target.coords[0]}, ${target.coords[1]}], 18); this.parentElement.parentElement.parentElement.remove();" style="flex: 1; padding: 10px; background: ${targetColor}; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.3s ease;">
+              🗺️ Xem trên bản đồ
+            </button>
+            <button onclick="showDistanceToAllTargets('${target.name}', '${targetColor}');" style="flex: 1; padding: 10px; background: #17a2b8; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.3s ease;">
+              📏 Khoảng cách đến tất cả
+            </button>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button onclick="this.parentElement.parentElement.parentElement.remove();" style="flex: 1; padding: 10px; background: #6c757d; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.3s ease;">
+              ✕ Đóng
+            </button>
+          </div>
+        </div>
+      `;
+      
+      // Tạo popup và hiển thị
+      const popup = L.popup({
+        maxWidth: 400,
+        maxHeight: 600,
+        closeButton: true,
+        autoClose: false
+      })
+      .setLatLng(target.coords)
+      .setContent(popupContent)
+      .openOn(map);
+      
+      // Thêm hiệu ứng cho label khi click
+      labelElement.style.transform = 'translate(-50%, -50%) scale(1.15)';
+      labelElement.style.filter = 'brightness(1.2)';
+      
+      setTimeout(() => {
+        labelElement.style.transform = 'translate(-50%, -50%) scale(1)';
+        labelElement.style.filter = 'brightness(1)';
+      }, 300);
+      
+      updateStatus(`Đã hiển thị thông tin chi tiết cho mục tiêu: ${target.name}`);
+    }
+    
+    // Hàm hiển thị khoảng cách từ mục tiêu đến tất cả các mục tiêu khác
+    function showDistanceToAllTargets(targetName, targetColor) {
+      // Tìm target hiện tại
+      const currentTarget = targets.find(t => t.name === targetName);
+      if (!currentTarget) {
+        console.error('Không tìm thấy target:', targetName);
+        return;
+      }
+      
+      // Tính khoảng cách đến tất cả các mục tiêu khác
+      const distances = targets
+        .filter(t => t.name !== targetName) // Loại bỏ mục tiêu hiện tại
+        .map(target => {
+          const distance = calculateDistanceBetweenPoints(currentTarget.coords, target.coords);
+          return {
+            name: target.name,
+            coords: target.coords,
+            distance: distance
+          };
+        })
+        .sort((a, b) => a.distance - b.distance); // Sắp xếp theo khoảng cách tăng dần
+      
+      // Tạo nội dung popup
+      const distancesList = distances.map((target, index) => {
+        const distanceText = target.distance < 1000 ? 
+          `${target.distance.toFixed(0)} m` : 
+          `${(target.distance / 1000).toFixed(2)} km`;
+        
+        return `
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px; background: ${index % 2 === 0 ? '#f8f9fa' : 'white'}; border-radius: 6px; margin-bottom: 5px;">
+            <div style="background: ${targetColor}; color: white; width: 25px; height: 25px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; border: 2px solid white;">
+              ${index + 1}
+            </div>
+            <div style="flex: 1;">
+              <div style="font-weight: 600; font-size: 13px; color: #333;">${target.name}</div>
+              <div style="font-size: 11px; color: #666;">Tọa độ: ${target.coords[0].toFixed(4)}, ${target.coords[1].toFixed(4)}</div>
+            </div>
+            <div style="font-size: 14px; font-weight: bold; color: ${targetColor};">
+              ${distanceText}
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      const popupContent = `
+        <div style="min-width: 400px; max-height: 500px; padding: 15px;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 3px solid ${targetColor};">
+            <div style="background: ${targetColor}; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+              📏
+            </div>
+            <div>
+              <h3 style="margin: 0; color: ${targetColor}; font-size: 18px; font-weight: bold;">Khoảng cách từ ${targetName}</h3>
+              <p style="margin: 5px 0 0 0; font-size: 14px; color: #666;">Đến tất cả các mục tiêu khác (${distances.length} mục tiêu)</p>
+            </div>
+          </div>
+          
+          <div style="max-height: 300px; overflow-y: auto; margin-bottom: 15px;">
+            ${distancesList}
+          </div>
+          
+          <div style="padding: 12px; background: ${targetColor}15; border-radius: 8px; font-size: 13px; color: #333; border-left: 5px solid ${targetColor}; margin-bottom: 15px;">
+            <strong style="color: ${targetColor};">💡 Thông tin:</strong><br>
+            • Danh sách được sắp xếp theo khoảng cách từ gần đến xa<br>
+            • Khoảng cách được tính theo đường chim bay<br>
+            • Tổng cộng ${distances.length} mục tiêu khác<br>
+            • Mục tiêu gần nhất: ${distances[0] ? (distances[0].distance < 1000 ? distances[0].distance.toFixed(0) + 'm' : (distances[0].distance / 1000).toFixed(2) + 'km') : 'N/A'}
+          </div>
+          
+          <div style="display: flex; gap: 8px;">
+            <button onclick="map.setView([${currentTarget.coords[0]}, ${currentTarget.coords[1]}], 16); this.parentElement.parentElement.parentElement.remove();" style="flex: 1; padding: 10px; background: ${targetColor}; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.3s ease;">
+              🗺️ Xem trên bản đồ
+            </button>
+            <button onclick="this.parentElement.parentElement.parentElement.remove();" style="flex: 1; padding: 10px; background: #6c757d; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.3s ease;">
+              ✕ Đóng
+            </button>
+          </div>
+        </div>
+      `;
+      
+      // Tạo popup và hiển thị
+      const popup = L.popup({
+        maxWidth: 450,
+        maxHeight: 600,
+        closeButton: true,
+        autoClose: false
+      })
+      .setLatLng(currentTarget.coords)
+      .setContent(popupContent)
+      .openOn(map);
+      
+      updateStatus(`Đã hiển thị khoảng cách từ ${targetName} đến ${distances.length} mục tiêu khác`);
+    }
+    
     // Hàm cập nhật thông tin tuyến đường
     function updateRouteInfo() {
       if (currentRoute.length >= 2) {
@@ -1644,7 +2221,7 @@
                 // Hiển thị tuyến đường đầu tiên nếu có
                 if (allRoutes.length > 0) {
                   document.getElementById('routeSelector').value = 0;
-                  switchRoute();
+                  switchRouteWithoutAutoMove();
                 }
               } else if (routeData.type === 'multiple_routes') {
                 // Nhập nhiều tuyến đường từ format cũ
@@ -1676,7 +2253,7 @@
                 
                 // Hiển thị tuyến đường đầu tiên
                 document.getElementById('routeSelector').value = 0;
-                switchRoute();
+                switchRouteWithoutAutoMove();
                 
                 updateStatus('Đã nhập tuyến đường');
               }
@@ -1696,6 +2273,7 @@
       if (currentRoute.length >= 2) {
         // Vẽ đường
         routePolyline = L.polyline(currentRoute, {
+          pane: 'routesPane',
           color: '#ffc107',
           weight: 5,
           opacity: 0.8,
@@ -1752,51 +2330,67 @@
         };
       });
 
-      // Sắp xếp theo khoảng cách tăng dần và lấy 5 mục tiêu gần nhất
-      const nearbyTargets = targetDistances
-        .sort((a, b) => a.distance - b.distance)
-        .slice(0, 5);
+      // Sắp xếp theo khoảng cách tăng dần
+      const sortedTargets = targetDistances.sort((a, b) => a.distance - b.distance);
+      
+      // Lấy tất cả mục tiêu trong khoảng cách hợp lý (dưới 2km) hoặc tối đa 10 mục tiêu
+      const maxDistance = 2000; // 2km
+      const maxTargets = 10;
+      
+      const nearbyTargets = sortedTargets.filter(target => target.distance <= maxDistance).slice(0, maxTargets);
+      
+      // Nếu không có mục tiêu nào trong 2km, lấy 5 mục tiêu gần nhất
+      if (nearbyTargets.length === 0) {
+        nearbyTargets.push(...sortedTargets.slice(0, 5));
+      }
 
       if (nearbyTargets.length > 0) {
+        // Mảng lưu các vị trí đã được sử dụng để tránh overlap
+        const usedPositions = [];
+        
         nearbyTargets.forEach((target, index) => {
-          // Tạo marker cho mục tiêu gần với label động
+          // Tạo màu sắc duy nhất cho mỗi mục tiêu
+          const colors = ['#dc3545', '#007cbf', '#28a745', '#ffc107', '#6f42c1'];
+          const targetColor = colors[index % colors.length];
+          
+          // Tạo marker pinhead tròn theo thiết kế ảnh
           const marker = L.marker(target.coords, {
             icon: L.divIcon({
               className: 'custom-div-icon',
               html: `
                 <div style="position: relative;">
-                  <div style="background-color: #dc3545; width: 36px; height: 36px; border-radius: 50%; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.3s ease; position: relative;" onmouseover="this.style.transform='scale(1.3)'; this.style.boxShadow='0 6px 20px rgba(0,0,0,0.7)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.5)';">
-                    <div style="font-size: 18px;">🎯</div>
-                    <div style="position: absolute; top: -4px; right: -4px; background: #dc3545; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${index + 1}</div>
+                  <!-- Pinhead tròn với số thứ tự -->
+                  <div style="background-color: ${targetColor}; width: 32px; height: 32px; border-radius: 50%; border: 3px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s ease; position: relative; z-index: 1001;" onmouseover="this.style.transform='scale(1.2)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.6)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 3px 8px rgba(0,0,0,0.4)';">
+                    ${index + 1}
                   </div>
                 </div>
               `,
-              iconSize: [36, 36],
-              iconAnchor: [18, 18]
+              iconSize: [32, 32],
+              iconAnchor: [16, 16]
             })
           }).addTo(map);
           
-          // Tạo label với vị trí cố định và responsive
-          const labelPositions = [
-            { x: 45, y: -10 },   // Phải trên
-            { x: -45, y: -10 },  // Trái trên  
-            { x: 0, y: 45 },     // Dưới
-            { x: 0, y: -45 },    // Trên
-            { x: 65, y: -15 }    // Chéo phải trên
-          ];
+          // Tạo label với thiết kế theo ảnh - hình tam giác hoặc chữ nhật
+          const labelShapes = ['triangle', 'rectangle', 'triangle', 'rectangle', 'triangle'];
+          const labelShape = labelShapes[index % labelShapes.length];
           
-          const position = labelPositions[index % 5];
+          // Tính toán vị trí thông minh để tránh overlap
+          const position = calculateSmartLabelPosition(target.coords, usedPositions, index, nearbyTargets.length);
           
-          // Tạo label với icon anchor cố định
+          // Lưu vị trí đã sử dụng
+          usedPositions.push({
+            coords: target.coords,
+            position: position
+          });
+          
+          // Tạo label HTML với smart positioning
+          const labelHTML = createSmartLabelHTML(target.name, targetColor, position, labelShape, index + 1);
+          
           const label = L.marker(target.coords, {
+            pane: 'labelsPane',
             icon: L.divIcon({
               className: 'label-icon',
-              html: `
-                <div style="background: ${index === 0 ? 'rgba(220,53,69,0.95)' : 'rgba(0,124,191,0.95)'}; color: white; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; white-space: nowrap; min-width: 140px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.4); border: 2px solid white; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); position: relative; z-index: 1000;">
-                  ${target.name}
-                  <div style="position: absolute; top: 50%; left: ${position.x > 0 ? '-6px' : 'auto'}; right: ${position.x < 0 ? '-6px' : 'auto'}; transform: translateY(-50%); width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-${position.x > 0 ? 'right' : 'left'}: 6px solid ${index === 0 ? 'rgba(220,53,69,0.95)' : 'rgba(0,124,191,0.95)'};"></div>
-                </div>
-              `,
+              html: labelHTML,
               iconSize: [0, 0],
               iconAnchor: [position.x, position.y]
             })
@@ -1807,32 +2401,65 @@
             `${(target.distance / 1000).toFixed(2)} km`;
           
           marker.bindPopup(`
-            <div style="min-width: 280px; padding: 8px;">
-              <h4 style="margin: 0 0 8px 0; color: ${index === 0 ? '#dc3545' : '#007cbf'}; font-size: 16px; border-bottom: 2px solid ${index === 0 ? '#dc3545' : '#007cbf'}; padding-bottom: 5px;">🎯 ${target.name}</h4>
-              <p style="margin: 8px 0; font-size: 13px;"><strong>Khoảng cách:</strong> ${distanceText}</p>
-              <p style="margin: 8px 0; font-size: 13px;"><strong>Thứ hạng:</strong> ${index + 1}/5</p>
-              <p style="margin: 8px 0; font-size: 13px;"><strong>Tọa độ:</strong> ${target.coords[0].toFixed(6)}, ${target.coords[1].toFixed(6)}</p>
-              <div style="margin-top: 10px; padding: 8px; background: ${index === 0 ? '#fff5f5' : '#f0f8ff'}; border-radius: 5px; font-size: 12px; color: #666; border-left: 4px solid ${index === 0 ? '#dc3545' : '#007cbf'};">
-                <strong>Thông tin:</strong><br>
-                • Loại: Mục tiêu gần tuyến đường<br>
-                • Ưu tiên: ${index === 0 ? 'Cao nhất' : 'Cao'}<br>
-                • Trạng thái: Hoạt động
+            <div style="min-width: 320px; padding: 12px;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid ${targetColor};">
+                <div style="background: ${targetColor}; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">
+                  ${index + 1}
+                </div>
+                <div>
+                  <h4 style="margin: 0; color: ${targetColor}; font-size: 16px; font-weight: bold;">🎯 ${target.name}</h4>
+                  <p style="margin: 4px 0 0 0; font-size: 12px; color: #666;">Mục tiêu #${index + 1} - Thứ hạng ${index + 1}/5</p>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                <div style="padding: 8px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid ${targetColor};">
+                  <strong style="color: ${targetColor};">📏 Khoảng cách:</strong><br>
+                  <span style="font-size: 14px; font-weight: bold;">${distanceText}</span>
+                </div>
+                <div style="padding: 8px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid ${targetColor};">
+                  <strong style="color: ${targetColor};">📍 Tọa độ:</strong><br>
+                  <span style="font-size: 11px;">${target.coords[0].toFixed(6)}<br>${target.coords[1].toFixed(6)}</span>
+                </div>
+              </div>
+              <div style="padding: 10px; background: ${targetColor}20; border-radius: 5px; font-size: 12px; color: #333; border-left: 4px solid ${targetColor};">
+                <strong>💡 Thông tin liên kết:</strong><br>
+                • Icon màu <span style="color: ${targetColor}; font-weight: bold;">${targetColor}</span> tương ứng với mục tiêu này<br>
+                • Số thứ tự <strong>#${index + 1}</strong> hiển thị trên cả icon và label<br>
+                • Tên mục tiêu được hiển thị trực tiếp trên icon và label<br>
+                • Vị trí label được tính toán thông minh để tránh chồng lấp<br>
+                • Click vào label để xem thông tin chi tiết
               </div>
             </div>
           `);
           
           nearbyTargetMarkers.push(marker);
           nearbyTargetMarkers.push(label);
+          
+          // Thêm sự kiện click cho label
+          label.on('click', function() {
+            showTargetInfoFromLabel(this.getElement().querySelector('.label-content'), target.name, targetColor);
+          });
 
-          // Thêm vào danh sách
+          // Thêm vào danh sách với màu sắc liên kết
           const listItem = document.createElement('div');
           listItem.className = 'legend-item';
-          listItem.style.marginBottom = '8px';
-          listItem.style.padding = '5px';
-          listItem.style.backgroundColor = index === 0 ? '#e8f4fd' : '#f8f9fa';
-          listItem.style.borderRadius = '3px';
-          listItem.style.borderLeft = index === 0 ? '3px solid #007cbf' : '1px solid #ddd';
+          listItem.style.marginBottom = '10px';
+          listItem.style.padding = '8px';
+          listItem.style.backgroundColor = `${targetColor}10`;
+          listItem.style.borderRadius = '6px';
+          listItem.style.borderLeft = `4px solid ${targetColor}`;
           listItem.style.cursor = 'pointer';
+          listItem.style.transition = 'all 0.3s ease';
+          
+          listItem.onmouseover = () => {
+            listItem.style.backgroundColor = `${targetColor}20`;
+            listItem.style.transform = 'translateX(5px)';
+          };
+          
+          listItem.onmouseout = () => {
+            listItem.style.backgroundColor = `${targetColor}10`;
+            listItem.style.transform = 'translateX(0)';
+          };
           
           listItem.onclick = () => {
             map.setView(target.coords, 18);
@@ -1840,19 +2467,262 @@
           };
           
           listItem.innerHTML = `
-            <div style="display: flex; align-items: center;">
-              <div class="legend-color" style="background: ${index === 0 ? '#dc3545' : '#007cbf'}; margin-right: 8px;"></div>
-              <div>
-                <div style="font-weight: 600; font-size: 12px;">${target.name}</div>
-                <div style="font-size: 11px; color: #666;">Khoảng cách: ${distanceText}</div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="background: ${targetColor}; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">
+                ${index + 1}
               </div>
+              <div style="flex: 1;">
+                <div style="font-weight: 600; font-size: 13px; color: ${targetColor}; margin-bottom: 2px;">${target.name}</div>
+                <div style="font-size: 11px; color: #666;">Khoảng cách: ${distanceText} | Thứ hạng: ${index + 1}/5</div>
+              </div>
+              <div style="font-size: 12px; color: ${targetColor}; font-weight: bold;">🎯</div>
             </div>
           `;
           nearbyList.appendChild(listItem);
         });
         
         document.getElementById('nearbyInfo').style.display = 'block';
-        updateStatus(`Tìm thấy ${nearbyTargets.length} mục tiêu gần tuyến đường - Click vào danh sách để xem chi tiết`);
+        
+        // Tự động thu nhỏ bản đồ để xem tất cả mục tiêu gần
+        setTimeout(() => {
+          fitMapToNearbyTargets(nearbyTargets);
+        }, 500);
+        
+        const maxDistanceText = maxDistance < 1000 ? 
+          `${maxDistance}m` : 
+          `${(maxDistance / 1000).toFixed(1)}km`;
+        
+        updateStatus(`Tìm thấy ${nearbyTargets.length} mục tiêu trong phạm vi ${maxDistanceText} - Icon và tên được liên kết bằng màu sắc - Vị trí thông minh ngăn chặn overlap - Click vào label để xem thông tin - Đã tự động thu nhỏ bản đồ`);
+      } else {
+        nearbyList.innerHTML = '<p style="color: #666; font-style: italic;">Không tìm thấy mục tiêu gần tuyến đường.</p>';
+        document.getElementById('nearbyInfo').style.display = 'block';
+        updateStatus('Không tìm thấy mục tiêu gần');
+      }
+    }
+    
+    // Hàm tìm mục tiêu gần với khoảng cách tùy chỉnh
+    function checkNearbyTargetsWithCustomDistance() {
+      if (currentRoute.length < 2) {
+        alert('Vui lòng vẽ tuyến đường trước khi tìm mục tiêu gần!');
+        return;
+      }
+      
+      // Hỏi người dùng về khoảng cách tìm kiếm
+      const distanceInput = prompt(
+        'Nhập khoảng cách tìm kiếm (mét):\n' +
+        '• 500 = 500m\n' +
+        '• 1000 = 1km\n' +
+        '• 2000 = 2km\n' +
+        '• 5000 = 5km\n' +
+        'Nhập số mét hoặc nhấn Cancel để dùng mặc định (2km):',
+        '2000'
+      );
+      
+      if (distanceInput === null) {
+        // Người dùng nhấn Cancel, dùng mặc định
+        checkNearbyTargets();
+        return;
+      }
+      
+      const customDistance = parseInt(distanceInput);
+      if (isNaN(customDistance) || customDistance <= 0) {
+        alert('Khoảng cách không hợp lệ! Vui lòng nhập số dương.');
+        return;
+      }
+      
+      // Gọi hàm tìm mục tiêu với khoảng cách tùy chỉnh
+      checkNearbyTargetsCustom(customDistance);
+    }
+    
+    // Hàm tìm mục tiêu gần với khoảng cách tùy chỉnh
+    function checkNearbyTargetsCustom(maxDistance) {
+      if (currentRoute.length < 2) {
+        alert('Vui lòng vẽ tuyến đường trước khi tìm mục tiêu gần!');
+        return;
+      }
+
+      // Xóa các marker mục tiêu gần cũ
+      hideNearbyTargets();
+
+      const nearbyList = document.getElementById('nearbyList');
+      nearbyList.innerHTML = ''; // Xóa danh sách cũ
+
+      // Tính khoảng cách từ mỗi mục tiêu đến tuyến đường
+      const targetDistances = targets.map(target => {
+        let minDistance = Infinity;
+        
+        // Tìm khoảng cách ngắn nhất từ mục tiêu đến bất kỳ điểm nào trên tuyến đường
+        currentRoute.forEach(routePoint => {
+          const distance = calculateDistanceBetweenPoints(routePoint, target.coords);
+          if (distance < minDistance) {
+            minDistance = distance;
+          }
+        });
+        
+        return {
+          name: target.name,
+          coords: target.coords,
+          distance: minDistance
+        };
+      });
+
+      // Sắp xếp theo khoảng cách tăng dần
+      const sortedTargets = targetDistances.sort((a, b) => a.distance - b.distance);
+      
+      // Lấy tất cả mục tiêu trong khoảng cách tùy chỉnh hoặc tối đa 15 mục tiêu
+      const maxTargets = 15;
+      
+      const nearbyTargets = sortedTargets.filter(target => target.distance <= maxDistance).slice(0, maxTargets);
+      
+      // Nếu không có mục tiêu nào trong khoảng cách, lấy 5 mục tiêu gần nhất
+      if (nearbyTargets.length === 0) {
+        nearbyTargets.push(...sortedTargets.slice(0, 5));
+      }
+
+      if (nearbyTargets.length > 0) {
+        // Mảng lưu các vị trí đã được sử dụng để tránh overlap
+        const usedPositions = [];
+        
+        nearbyTargets.forEach((target, index) => {
+          // Tạo màu sắc duy nhất cho mỗi mục tiêu
+          const colors = ['#dc3545', '#007cbf', '#28a745', '#ffc107', '#6f42c1', '#e83e8c', '#fd7e14', '#20c997', '#6c757d', '#343a40', '#17a2b8', '#28a745', '#ffc107', '#dc3545', '#6f42c1'];
+          const targetColor = colors[index % colors.length];
+          
+          // Tạo marker pinhead tròn theo thiết kế ảnh
+          const marker = L.marker(target.coords, {
+            icon: L.divIcon({
+              className: 'custom-div-icon',
+              html: `
+                <div style="position: relative;">
+                  <!-- Pinhead tròn với số thứ tự -->
+                  <div style="background-color: ${targetColor}; width: 32px; height: 32px; border-radius: 50%; border: 3px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s ease; position: relative; z-index: 1001;" onmouseover="this.style.transform='scale(1.2)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.6)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 3px 8px rgba(0,0,0,0.4)';">
+                    ${index + 1}
+                  </div>
+                </div>
+              `,
+              iconSize: [32, 32],
+              iconAnchor: [16, 16]
+            })
+          }).addTo(map);
+          
+          // Tạo label với thiết kế theo ảnh - hình tam giác hoặc chữ nhật
+          const labelShapes = ['triangle', 'rectangle', 'triangle', 'rectangle', 'triangle', 'rectangle', 'triangle', 'rectangle', 'triangle', 'rectangle', 'triangle', 'rectangle', 'triangle', 'rectangle', 'triangle'];
+          const labelShape = labelShapes[index % labelShapes.length];
+          
+          // Tính toán vị trí thông minh để tránh overlap
+          const position = calculateSmartLabelPosition(target.coords, usedPositions, index, nearbyTargets.length);
+          
+          // Lưu vị trí đã sử dụng
+          usedPositions.push({
+            coords: target.coords,
+            position: position
+          });
+          
+          // Tạo label HTML với smart positioning
+          const labelHTML = createSmartLabelHTML(target.name, targetColor, position, labelShape, index + 1);
+          
+          const label = L.marker(target.coords, {
+            pane: 'labelsPane',
+            icon: L.divIcon({
+              className: 'label-icon',
+              html: labelHTML,
+              iconSize: [0, 0],
+              iconAnchor: [position.x, position.y]
+            })
+          }).addTo(map);
+          
+          const distanceText = target.distance < 1000 ? 
+            `${target.distance.toFixed(0)} m` : 
+            `${(target.distance / 1000).toFixed(2)} km`;
+          
+          marker.bindPopup(`
+            <div style="min-width: 320px; padding: 12px;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid ${targetColor};">
+                <div style="background: ${targetColor}; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">
+                  ${index + 1}
+                </div>
+                <div>
+                  <h4 style="margin: 0; color: ${targetColor}; font-size: 16px; font-weight: bold;">🎯 ${target.name}</h4>
+                  <p style="margin: 4px 0 0 0; font-size: 12px; color: #666;">Mục tiêu #${index + 1} - Thứ hạng ${index + 1}/${nearbyTargets.length}</p>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                <div style="padding: 8px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid ${targetColor};">
+                  <strong style="color: ${targetColor};">📏 Khoảng cách:</strong><br>
+                  <span style="font-size: 14px; font-weight: bold;">${distanceText}</span>
+                </div>
+                <div style="padding: 8px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid ${targetColor};">
+                  <strong style="color: ${targetColor};">📍 Tọa độ:</strong><br>
+                  <span style="font-size: 11px;">${target.coords[0].toFixed(6)}<br>${target.coords[1].toFixed(6)}</span>
+                </div>
+              </div>
+              <div style="padding: 10px; background: ${targetColor}20; border-radius: 5px; font-size: 12px; color: #333; border-left: 4px solid ${targetColor};">
+                <strong>💡 Thông tin liên kết:</strong><br>
+                • Icon màu <span style="color: ${targetColor}; font-weight: bold;">${targetColor}</span> tương ứng với mục tiêu này<br>
+                • Số thứ tự <strong>#${index + 1}</strong> hiển thị trên cả icon và label<br>
+                • Tên mục tiêu được hiển thị trực tiếp trên icon và label<br>
+                • Vị trí label được tính toán thông minh để tránh chồng lấp<br>
+                • Click vào label để xem thông tin chi tiết
+              </div>
+            </div>
+          `);
+          
+          nearbyTargetMarkers.push(marker);
+          nearbyTargetMarkers.push(label);
+          
+          // Thêm sự kiện click cho label
+          label.on('click', function() {
+            showTargetInfoFromLabel(this.getElement().querySelector('.label-content'), target.name, targetColor);
+          });
+
+          // Thêm vào danh sách với màu sắc liên kết
+          const listItem = document.createElement('div');
+          listItem.className = 'legend-item';
+          listItem.style.marginBottom = '10px';
+          listItem.style.padding = '8px';
+          listItem.style.backgroundColor = `${targetColor}10`;
+          listItem.style.borderRadius = '6px';
+          listItem.style.borderLeft = `4px solid ${targetColor}`;
+          listItem.style.cursor = 'pointer';
+          listItem.style.transition = 'all 0.3s ease';
+          
+          listItem.onmouseover = () => {
+            listItem.style.backgroundColor = `${targetColor}20`;
+            listItem.style.transform = 'translateX(5px)';
+          };
+          
+          listItem.onmouseout = () => {
+            listItem.style.backgroundColor = `${targetColor}10`;
+            listItem.style.transform = 'translateX(0)';
+          };
+          
+          listItem.onclick = () => {
+            map.setView(target.coords, 18);
+            marker.openPopup();
+          };
+          
+          listItem.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="background: ${targetColor}; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">
+                ${index + 1}
+              </div>
+              <div style="flex: 1;">
+                <div style="font-weight: 600; font-size: 13px; color: ${targetColor}; margin-bottom: 2px;">${target.name}</div>
+                <div style="font-size: 11px; color: #666;">Khoảng cách: ${distanceText} | Thứ hạng: ${index + 1}/${nearbyTargets.length}</div>
+              </div>
+              <div style="font-size: 12px; color: ${targetColor}; font-weight: bold;">🎯</div>
+            </div>
+          `;
+          nearbyList.appendChild(listItem);
+        });
+        
+        document.getElementById('nearbyInfo').style.display = 'block';
+        
+        const maxDistanceText = maxDistance < 1000 ? 
+          `${maxDistance}m` : 
+          `${(maxDistance / 1000).toFixed(1)}km`;
+        
+        updateStatus(`Tìm thấy ${nearbyTargets.length} mục tiêu trong phạm vi ${maxDistanceText} (tùy chỉnh) - Icon và tên được liên kết bằng màu sắc - Vị trí thông minh ngăn chặn overlap - Click vào label để xem thông tin`);
       } else {
         nearbyList.innerHTML = '<p style="color: #666; font-style: italic;">Không tìm thấy mục tiêu gần tuyến đường.</p>';
         document.getElementById('nearbyInfo').style.display = 'block';
@@ -1865,67 +2735,104 @@
       // Xóa các marker cũ
       hideAllTargets();
       
+      // Mảng lưu các vị trí đã được sử dụng để tránh overlap
+      const usedPositions = [];
+      
       targets.forEach((target, index) => {
-        // Tạo marker chính với icon xác định mục tiêu màu đỏ
+        // Tạo màu sắc duy nhất cho mỗi mục tiêu
+        const colors = ['#dc3545', '#007cbf', '#28a745', '#ffc107', '#6f42c1', '#e83e8c', '#fd7e14', '#20c997', '#6c757d', '#343a40'];
+        const targetColor = colors[index % colors.length];
+        
+        // Tạo marker pinhead tròn theo thiết kế ảnh
         const marker = L.marker(target.coords, {
           icon: L.divIcon({
             className: 'custom-div-icon',
             html: `
-              <div style="background-color: #dc3545; width: 36px; height: 36px; border-radius: 50%; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.3s ease; position: relative;" onmouseover="this.style.transform='scale(1.3)'; this.style.boxShadow='0 6px 20px rgba(0,0,0,0.7)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.5)';">
-                <div style="font-size: 18px;">🎯</div>
-                <div style="position: absolute; top: -4px; right: -4px; background: #dc3545; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${index + 1}</div>
+              <div style="position: relative;">
+                <!-- Pinhead tròn với số thứ tự -->
+                <div style="background-color: ${targetColor}; width: 32px; height: 32px; border-radius: 50%; border: 3px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s ease; position: relative; z-index: 1001;" onmouseover="this.style.transform='scale(1.2)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.6)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 3px 8px rgba(0,0,0,0.4)';">
+                  ${index + 1}
+                </div>
               </div>
             `,
-            iconSize: [36, 36],
-            iconAnchor: [18, 18]
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
           })
         }).addTo(map);
         
-        // Tạo label với vị trí cố định và responsive
-        const labelPositions = [
-          { x: 45, y: -10 },   // Phải trên
-          { x: -45, y: -10 },  // Trái trên  
-          { x: 0, y: 45 },     // Dưới
-          { x: 0, y: -45 }     // Trên
-        ];
+        // Tạo label với thiết kế theo ảnh - hình tam giác hoặc chữ nhật
+        const labelShapes = ['triangle', 'rectangle', 'triangle', 'rectangle', 'triangle', 'rectangle', 'triangle', 'rectangle', 'triangle', 'rectangle'];
+        const labelShape = labelShapes[index % labelShapes.length];
         
-        const position = labelPositions[index % 4];
+        // Tính toán vị trí thông minh để tránh overlap
+        const position = calculateSmartLabelPosition(target.coords, usedPositions, index, targets.length);
         
-        // Tạo label với icon anchor cố định
+        // Lưu vị trí đã sử dụng
+        usedPositions.push({
+          coords: target.coords,
+          position: position
+        });
+        
+        // Tạo label HTML với smart positioning
+        const labelHTML = createSmartLabelHTML(target.name, targetColor, position, labelShape, index + 1);
+        
         const label = L.marker(target.coords, {
+          pane: 'labelsPane',
           icon: L.divIcon({
             className: 'label-icon',
-            html: `
-              <div style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; white-space: nowrap; min-width: 140px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.4); border: 2px solid white; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); position: relative; z-index: 1000;">
-                ${target.name}
-                <div style="position: absolute; top: 50%; left: ${position.x > 0 ? '-6px' : 'auto'}; right: ${position.x < 0 ? '-6px' : 'auto'}; transform: translateY(-50%); width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-${position.x > 0 ? 'right' : 'left'}: 6px solid #dc3545;"></div>
-              </div>
-            `,
+            html: labelHTML,
             iconSize: [0, 0],
             iconAnchor: [position.x, position.y]
           })
         }).addTo(map);
         
         marker.bindPopup(`
-          <div style="min-width: 280px; padding: 8px;">
-            <h4 style="margin: 0 0 10px 0; color: #dc3545; font-size: 16px; border-bottom: 2px solid #dc3545; padding-bottom: 8px;">🏢 ${target.name}</h4>
-            <p style="margin: 8px 0; font-size: 13px;"><strong>ID:</strong> ${index + 1}</p>
-            <p style="margin: 8px 0; font-size: 13px;"><strong>Tọa độ:</strong> ${target.coords[0].toFixed(6)}, ${target.coords[1].toFixed(6)}</p>
-            <div style="margin-top: 12px; padding: 8px; background: #fff5f5; border-radius: 5px; font-size: 12px; color: #721c24; border-left: 4px solid #dc3545;">
-              <strong>Thông tin:</strong><br>
-              • Loại: Mục tiêu quan trọng<br>
-              • Trạng thái: Hoạt động<br>
-              • Ưu tiên: Cao<br>
-              • ID: ${index + 1}
+          <div style="min-width: 320px; padding: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid ${targetColor};">
+              <div style="background: ${targetColor}; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">
+                ${index + 1}
+              </div>
+              <div>
+                <h4 style="margin: 0; color: ${targetColor}; font-size: 16px; font-weight: bold;">🏢 ${target.name}</h4>
+                <p style="margin: 4px 0 0 0; font-size: 12px; color: #666;">Mục tiêu #${index + 1} - Tổng cộng ${targets.length} mục tiêu</p>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+              <div style="padding: 8px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid ${targetColor};">
+                <strong style="color: ${targetColor};">📍 Tọa độ:</strong><br>
+                <span style="font-size: 11px;">${target.coords[0].toFixed(6)}<br>${target.coords[1].toFixed(6)}</span>
+              </div>
+              <div style="padding: 8px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid ${targetColor};">
+                <strong style="color: ${targetColor};">🎯 Thông tin:</strong><br>
+                <span style="font-size: 12px;">Loại: Mục tiêu quan trọng<br>Trạng thái: Hoạt động</span>
+              </div>
+            </div>
+            <div style="padding: 10px; background: ${targetColor}20; border-radius: 5px; font-size: 12px; color: #333; border-left: 4px solid ${targetColor};">
+              <strong>💡 Thông tin liên kết:</strong><br>
+              • Icon màu <span style="color: ${targetColor}; font-weight: bold;">${targetColor}</span> tương ứng với mục tiêu này<br>
+              • Số thứ tự <strong>#${index + 1}</strong> hiển thị trên cả icon và label<br>
+              • Tên mục tiêu được hiển thị trực tiếp trên icon và label<br>
+              • Vị trí label được tính toán thông minh để tránh chồng lấp<br>
+              • Click vào label để xem thông tin chi tiết
             </div>
           </div>
         `);
         
         targetMarkers.push(marker);
         targetMarkers.push(label);
+        
+        // Thêm sự kiện click cho label
+        label.on('click', function() {
+          showTargetInfoFromLabel(this.getElement().querySelector('.label-content'), target.name, targetColor);
+        });
       });
       
-      updateStatus(`Đã hiển thị ${targets.length} mục tiêu với style rõ ràng`);
+      // Tự động thu nhỏ bản đồ để xem tất cả mục tiêu
+      setTimeout(() => {
+        fitMapToAllTargets();
+      }, 500);
+      
+      updateStatus(`Đã hiển thị ${targets.length} mục tiêu với icon và tên được liên kết bằng màu sắc - Vị trí thông minh ngăn chặn overlap - Click vào label để xem thông tin - Đã tự động thu nhỏ bản đồ`);
     }
 
     // Hàm ẩn tất cả mục tiêu
@@ -2012,6 +2919,53 @@
       }
     }
 
+    // Hàm chuyển đổi tuyến đường (không tự động di chuyển)
+    function switchRouteWithoutAutoMove() {
+      const selector = document.getElementById('routeSelector');
+      const selectedIndex = parseInt(selector.value);
+      
+      if (selectedIndex === -1) {
+        clearCurrentRoute();
+        return;
+      }
+
+      const selectedRoute = allRoutes[selectedIndex];
+      if (selectedRoute) {
+        // Xóa tuyến đường hiện tại
+        clearCurrentRoute();
+        
+        // Hiển thị tuyến đường được chọn
+        currentRoute = [...selectedRoute.coordinates];
+        currentRouteIndex = selectedIndex;
+        
+        // Cập nhật form
+        document.getElementById('startPoint').value = selectedRoute.startPoint;
+        document.getElementById('endPoint').value = selectedRoute.endPoint;
+        document.getElementById('blockName').value = selectedRoute.blockName;
+        document.getElementById('routeType').value = selectedRoute.routeType;
+        document.getElementById('routeColor').value = selectedRoute.color; // Cập nhật màu
+        
+        // Vẽ tuyến đường (chỉ khi không ở chế độ vẽ theo thời gian thực)
+        if (!caravanAnimation || !caravanAnimation.realTimeDrawing) {
+          drawRoute(selectedRoute.color);
+          
+          // Thêm icon hướng di chuyển
+          if (showDirectionIcons) {
+            addDirectionIcons(currentRoute, selectedRoute.color);
+          }
+        } else {
+          // Ở chế độ vẽ theo thời gian thực, không vẽ tuyến đường sẵn
+          updateStatus(`Đã chọn tuyến đường: ${selectedRoute.name} - Tuyến đường sẽ hiển thị khi Khối người đi qua`);
+        }
+        
+        updateRouteInfo();
+        
+        if (!caravanAnimation || !caravanAnimation.realTimeDrawing) {
+          updateStatus(`Đã chuyển sang tuyến đường: ${selectedRoute.name}`);
+        }
+      }
+    }
+
     // Hàm chuyển đổi tuyến đường
     function switchRoute() {
       const selector = document.getElementById('routeSelector');
@@ -2038,11 +2992,61 @@
         document.getElementById('routeType').value = selectedRoute.routeType;
         document.getElementById('routeColor').value = selectedRoute.color; // Cập nhật màu
         
-        // Vẽ tuyến đường
-        drawRoute(selectedRoute.color);
+        // Vẽ tuyến đường (chỉ khi không ở chế độ vẽ theo thời gian thực)
+        if (!caravanAnimation || !caravanAnimation.realTimeDrawing) {
+          drawRoute(selectedRoute.color);
+          
+          // Thêm icon hướng di chuyển
+          if (showDirectionIcons) {
+            addDirectionIcons(currentRoute, selectedRoute.color);
+          }
+        } else {
+          // Ở chế độ vẽ theo thời gian thực, không vẽ tuyến đường sẵn
+          updateStatus(`Đã chọn tuyến đường: ${selectedRoute.name} - Tuyến đường sẽ hiển thị khi Khối người đi qua`);
+        }
+        
         updateRouteInfo();
         
-        updateStatus(`Đã chuyển sang tuyến đường: ${selectedRoute.name}`);
+        // Tự động bắt đầu di chuyển Khối người nếu đang hiển thị
+        if (currentRoute.length >= 2) {
+          // Nếu chưa có Khối người, tự động hiển thị
+          if (!caravanAnimation) {
+            // Tạo đối tượng Khối người
+            caravanAnimation = new CaravanAnimation(map);
+            
+            // Set số lượng người từ slider
+            const sizeInput = document.getElementById('caravanSize');
+            const size = parseInt(sizeInput.value);
+            caravanAnimation.setCaravanSize(size);
+            
+            // Cập nhật trạng thái nút
+            const btn = document.getElementById('caravanBtn');
+            btn.textContent = '🚶 Ẩn Khối người';
+            btn.classList.remove('btn-info');
+            btn.classList.add('btn-warning');
+          }
+          
+          // Di chuyển Khối người về điểm bắt đầu tuyến đường
+          const routeStart = currentRoute[0];
+          caravanAnimation.createCaravan(L.latLng(routeStart[0], routeStart[1]));
+          
+          // Bắt đầu di chuyển tự động
+          setTimeout(() => {
+            caravanAnimation.startCaravanMovement(currentRoute);
+            
+            // Cập nhật trạng thái nút
+            const startBtn = document.getElementById('startCaravanBtn');
+            const stopBtn = document.getElementById('stopCaravanBtn');
+            
+            startBtn.disabled = true;
+            startBtn.textContent = '▶️ Đang di chuyển...';
+            stopBtn.disabled = false;
+            
+            updateStatus(`Đã chuyển sang tuyến đường: ${selectedRoute.name} - Tự động hiển thị và di chuyển Khối người`);
+          }, 500); // Chờ 0.5 giây để đảm bảo tuyến đường đã được vẽ
+        } else {
+          updateStatus(`Đã chuyển sang tuyến đường: ${selectedRoute.name}`);
+        }
       }
     }
 
@@ -2101,6 +3105,12 @@
       routeMarkers.forEach(marker => map.removeLayer(marker));
       routeMarkers = [];
       
+      // Xóa các icon hướng di chuyển
+      if (window.directionIcons) {
+        window.directionIcons.forEach(icon => map.removeLayer(icon));
+        window.directionIcons = [];
+      }
+      
       currentRoute = [];
       currentRouteIndex = -1;
       updateRouteInfo();
@@ -2129,6 +3139,325 @@
           
           routeMarkers.push(marker);
         });
+
+        // Thêm icon hướng di chuyển dọc theo tuyến đường
+        addDirectionIcons(currentRoute, color);
+        
+        // Cập nhật tuyến đường trong chế độ vẽ trực tiếp nếu đang bật
+        if (isLiveDrawingMode) {
+          updateRouteInLiveMode();
+        }
+      }
+    }
+
+    // Biến quản lý hiển thị icon hướng
+    let showDirectionIcons = true;
+    let directionIconType = 'arrow'; // Loại icon hướng mặc định
+
+    // Hàm thêm icon hướng di chuyển
+    function addDirectionIcons(route, color) {
+      // Chỉ thêm icon nếu đang bật hiển thị
+      if (!showDirectionIcons) return;
+      
+      // Xóa các icon hướng cũ nếu có
+      if (window.directionIcons) {
+        window.directionIcons.forEach(icon => map.removeLayer(icon));
+      }
+      window.directionIcons = [];
+
+      if (route.length < 2) return;
+
+      // Tính toán vị trí đặt icon hướng (mỗi 1/3 tuyến đường)
+      const step = Math.max(1, Math.floor(route.length / 3));
+      
+      for (let i = step; i < route.length - step; i += step) {
+        const currentPoint = route[i];
+        const nextPoint = route[i + 1];
+        
+        // Tính góc hướng
+        const angle = Math.atan2(nextPoint[0] - currentPoint[0], nextPoint[1] - currentPoint[1]) * 180 / Math.PI;
+        
+        // Tạo icon hướng di chuyển
+        const directionIcon = L.divIcon({
+          className: 'direction-arrow',
+          html: createDirectionIconHTML(angle, color),
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+
+        const directionMarker = L.marker(currentPoint, { icon: directionIcon }).addTo(map);
+        window.directionIcons.push(directionMarker);
+      }
+    }
+
+    // Hàm tạo HTML cho icon hướng di chuyển
+    function createDirectionIconHTML(angle, color) {
+      const iconTypes = {
+        arrow: `
+          <div style="
+            width: 0; 
+            height: 0; 
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-bottom: 20px solid ${color};
+            transform: rotate(${angle}deg);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            animation: arrowPulse 2s infinite;
+            --angle: ${angle}deg;
+          "></div>
+          <div style="
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 10px;
+            height: 10px;
+            background: ${color};
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+          "></div>
+        `,
+        car: `
+          <div style="
+            width: 20px;
+            height: 12px;
+            background: ${color};
+            border-radius: 3px;
+            transform: rotate(${angle}deg);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            animation: arrowPulse 2s infinite;
+            --angle: ${angle}deg;
+            position: relative;
+          ">
+            <div style="
+              position: absolute;
+              top: -2px;
+              left: 2px;
+              width: 4px;
+              height: 4px;
+              background: #333;
+              border-radius: 50%;
+            "></div>
+            <div style="
+              position: absolute;
+              top: -2px;
+              right: 2px;
+              width: 4px;
+              height: 4px;
+              background: #333;
+              border-radius: 50%;
+            "></div>
+          </div>
+        `,
+        person: `
+          <div style="
+            width: 8px;
+            height: 16px;
+            background: ${color};
+            border-radius: 4px 4px 2px 2px;
+            transform: rotate(${angle}deg);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            animation: arrowPulse 2s infinite;
+            --angle: ${angle}deg;
+            position: relative;
+          ">
+            <div style="
+              position: absolute;
+              top: -4px;
+              left: 50%;
+              transform: translateX(-50%);
+              width: 8px;
+              height: 8px;
+              background: ${color};
+              border-radius: 50%;
+            "></div>
+          </div>
+        `,
+        bicycle: `
+          <div style="
+            width: 18px;
+            height: 10px;
+            background: transparent;
+            transform: rotate(${angle}deg);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            animation: arrowPulse 2s infinite;
+            --angle: ${angle}deg;
+            position: relative;
+          ">
+            <div style="
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 8px;
+              height: 8px;
+              border: 2px solid ${color};
+              border-radius: 50%;
+            "></div>
+            <div style="
+              position: absolute;
+              top: 0;
+              right: 0;
+              width: 8px;
+              height: 8px;
+              border: 2px solid ${color};
+              border-radius: 50%;
+            "></div>
+            <div style="
+              position: absolute;
+              top: 4px;
+              left: 4px;
+              width: 10px;
+              height: 2px;
+              background: ${color};
+            "></div>
+          </div>
+        `,
+        motorcycle: `
+          <div style="
+            width: 16px;
+            height: 10px;
+            background: ${color};
+            border-radius: 2px;
+            transform: rotate(${angle}deg);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            animation: arrowPulse 2s infinite;
+            --angle: ${angle}deg;
+            position: relative;
+          ">
+            <div style="
+              position: absolute;
+              top: -2px;
+              left: 2px;
+              width: 6px;
+              height: 6px;
+              border: 2px solid #333;
+              border-radius: 50%;
+            "></div>
+            <div style="
+              position: absolute;
+              top: -2px;
+              right: 2px;
+              width: 6px;
+              height: 6px;
+              border: 2px solid #333;
+              border-radius: 50%;
+            "></div>
+          </div>
+        `
+      };
+      
+      return iconTypes[directionIconType] || iconTypes.arrow;
+    }
+
+        // Hàm thay đổi loại icon hướng
+    function changeDirectionIconType() {
+      directionIconType = document.getElementById('directionIconType').value;
+      
+      // Cập nhật lại icon hướng nếu đang hiển thị
+      if (showDirectionIcons && currentRoute.length >= 2) {
+        const selectedColor = document.getElementById('routeColor').value;
+        
+        // Xóa icon cũ
+        if (window.directionIcons) {
+          window.directionIcons.forEach(icon => map.removeLayer(icon));
+          window.directionIcons = [];
+        }
+        
+        // Thêm icon mới
+        addDirectionIcons(currentRoute, selectedColor);
+      }
+      
+      updateStatus(`Đã thay đổi loại icon hướng: ${directionIconType}`);
+    }
+
+    // Hàm lấy tên loại icon hướng
+    function getDirectionIconTypeName() {
+      const typeNames = {
+        arrow: 'Mũi tên',
+        car: 'Xe hơi',
+        person: 'Người đi bộ',
+        bicycle: 'Xe đạp',
+        motorcycle: 'Xe máy'
+      };
+      return typeNames[directionIconType] || 'Mũi tên';
+    }
+
+    // Hàm helper để tạo LatLng object an toàn
+    function createSafeLatLng(coords) {
+      if (!coords || !Array.isArray(coords) || coords.length < 2) {
+        console.error('Tọa độ không hợp lệ:', coords);
+        return null;
+      }
+      
+      const lat = parseFloat(coords[0]);
+      const lng = parseFloat(coords[1]);
+      
+      if (isNaN(lat) || isNaN(lng)) {
+        console.error('Tọa độ không phải số:', coords);
+        return null;
+      }
+      
+      return L.latLng(lat, lng);
+    }
+
+    // Hàm di chuyển Khối người về điểm bắt đầu tuyến đường
+    function moveCaravanToRouteStart() {
+      if (!caravanAnimation) {
+        alert('Vui lòng hiển thị Khối người trước!');
+        return;
+      }
+      
+      if (currentRoute.length === 0) {
+        alert('Chưa có tuyến đường để di chuyển về!');
+        return;
+      }
+      
+      // Đảm bảo số lượng người được giữ nguyên
+      const sizeInput = document.getElementById('caravanSize');
+      const size = parseInt(sizeInput.value);
+      caravanAnimation.setCaravanSize(size);
+      
+      const routeStart = currentRoute[0];
+      const safeLatLng = createSafeLatLng(routeStart);
+      
+      if (safeLatLng) {
+        caravanAnimation.createCaravan(safeLatLng);
+        map.setView(routeStart, 16);
+        updateStatus(`🎯 Đã di chuyển Khối người (${size} người) về điểm bắt đầu tuyến đường`);
+      } else {
+        updateStatus('❌ Lỗi: Tọa độ không hợp lệ');
+      }
+    }
+
+    // Hàm bật/tắt hiển thị icon hướng
+    function toggleDirectionIcons() {
+      showDirectionIcons = !showDirectionIcons;
+      const btn = document.getElementById('directionBtn');
+      
+      if (showDirectionIcons) {
+        btn.textContent = '🧭 Hiển thị hướng di chuyển (BẬT)';
+        btn.classList.remove('btn-info');
+        btn.classList.add('btn-success');
+        
+        // Thêm lại icon hướng nếu có tuyến đường
+        if (currentRoute.length >= 2) {
+          const selectedColor = document.getElementById('routeColor').value;
+          addDirectionIcons(currentRoute, selectedColor);
+        }
+        
+        updateStatus('🧭 Đã bật hiển thị hướng di chuyển');
+      } else {
+        btn.textContent = '🧭 Hiển thị hướng di chuyển (TẮT)';
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-info');
+        
+        // Xóa các icon hướng
+        if (window.directionIcons) {
+          window.directionIcons.forEach(icon => map.removeLayer(icon));
+          window.directionIcons = [];
+        }
+        
+        updateStatus('🧭 Đã tắt hiển thị hướng di chuyển');
       }
     }
 
@@ -2283,66 +3612,67 @@
         
         const selectedColor = document.getElementById('routeColor').value;
         
-        // Tạo polyline với style nâng cao
+        // Tạo polyline với style tối ưu cho hiệu suất
         routePolyline = L.polyline(currentRoute, {
+          pane: 'routesPane',
           color: selectedColor,
-          weight: 6,
-          opacity: 0.9,
+          weight: 4,
+          opacity: 0.8,
           smoothFactor: 1,
-          dashArray: currentRoute.length > 5 ? '10, 5' : null, // Dotted line cho tuyến dài
           lineCap: 'round',
           lineJoin: 'round'
-        }).addTo(map).bindPopup(`
-          <div style="min-width: 250px; padding: 8px;">
-            <h4 style="margin: 0 0 8px 0; color: ${selectedColor}; border-bottom: 2px solid ${selectedColor}; padding-bottom: 5px;">
-              🛣️ Tuyến đường
-            </h4>
-            <p style="margin: 6px 0;"><strong>🎯 Điểm bắt đầu:</strong> ${startName}</p>
-            <p style="margin: 6px 0;"><strong>🏁 Điểm kết thúc:</strong> ${endName}</p>
-            <p style="margin: 6px 0;"><strong>📏 Khoảng cách:</strong> ${calculateDistance(currentRoute).toFixed(2)} km</p>
-            <p style="margin: 6px 0;"><strong>📍 Số điểm:</strong> ${currentRoute.length}</p>
-            <div style="margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 4px; font-size: 12px; color: #666;">
-              <strong>💡 Tip:</strong> Click "✅ Hoàn thành tuyến" để xem thông tin chi tiết
-            </div>
-          </div>
-        `);
+        }).addTo(map);
         
-        // Tự động điều chỉnh view khi thêm điểm mới
-        if (currentRoute.length >= 2) {
-          const bounds = L.latLngBounds(currentRoute);
-          map.fitBounds(bounds, { 
-            padding: [50, 50], 
-            maxZoom: 16, // Giới hạn zoom tối đa để nhìn rõ đường
-            minZoom: 13, // Giới hạn zoom tối thiểu để xem tổng quan
-            animate: true // Thêm animation mượt mà
-          });
+        // Chỉ thêm popup khi hoàn thành tuyến và không ở chế độ hiệu suất cao
+        if (currentRoute.length >= 3 && !highPerformanceMode) {
+          routePolyline.bindPopup(`
+            <div style="min-width: 200px; padding: 6px;">
+              <h4 style="margin: 0 0 6px 0; color: ${selectedColor}; font-size: 14px;">
+                🛣️ Tuyến đường (${currentRoute.length} điểm)
+              </h4>
+              <p style="margin: 4px 0; font-size: 12px;"><strong>📏 Khoảng cách:</strong> ${calculateDistance(currentRoute).toFixed(2)} km</p>
+            </div>
+          `);
         }
-                if (currentRoute.length === 2) {
+
+        // Chỉ thêm icon hướng khi bật chế độ hiển thị, có đủ điểm và không ở chế độ hiệu suất cao
+        if (showDirectionIcons && currentRoute.length >= 3 && !highPerformanceMode) {
+          addDirectionIcons(currentRoute, selectedColor);
+        }
+        
+        // Tự động điều chỉnh view khi thêm điểm mới (chỉ khi bật auto-fit và không ở chế độ hiệu suất cao)
+        if (currentRoute.length >= 2 && autoFitEnabled) {
+          // Sử dụng debounce để tránh gọi quá nhiều lần
+          clearTimeout(window.autoFitTimeout);
+          window.autoFitTimeout = setTimeout(() => {
+            autoFitOnRouteDraw();
+          }, 300);
+        }
+        
+        // Chỉ tìm mục tiêu gần khi có đủ điểm, bật auto-show và không ở chế độ hiệu suất cao
+        if (currentRoute.length === 2 && autoShowTargets && !highPerformanceMode) {
           setTimeout(() => {
             checkNearbyTargets();
             updateStatus('Đã tự động tìm mục tiêu gần tuyến đường');
-          }, 500);
+          }, 1000);
         }
       }
       
-      updateRouteInfo();
+      // Chỉ cập nhật route info khi cần thiết để tăng hiệu suất
+      if (highPerformanceMode) {
+        // Chế độ hiệu suất cao: cập nhật ít hơn
+        if (currentRoute.length % 5 === 0 || currentRoute.length <= 2) {
+          updateRouteInfo();
+        }
+      } else {
+        // Chế độ bình thường: cập nhật thường xuyên hơn
+        if (currentRoute.length % 3 === 0 || currentRoute.length <= 2) {
+          updateRouteInfo();
+        }
+      }
     });
     
-    // Hàm ẩn/hiện legend
-    function toggleLegend() {
-      const legendContent = document.getElementById('legendContent');
-      const toggleBtn = document.querySelector('#legend button');
-      
-      if (legendContent.style.display === 'none') {
-        legendContent.style.display = 'block';
-        toggleBtn.textContent = '👁️';
-        toggleBtn.title = 'Ẩn chú thích';
-      } else {
-        legendContent.style.display = 'none';
-        toggleBtn.textContent = '👁️‍🗨️';
-        toggleBtn.title = 'Hiện chú thích';
-      }
-    }
+
     
 
     
@@ -2455,10 +3785,617 @@
       }
     }
     
+    // Hàm thu nhỏ giao diện theo tất cả tuyến đường
+    function fitToAllRoutes() {
+      const allPoints = [];
+      
+      // Thêm điểm từ tuyến đường hiện tại
+      if (currentRoute && currentRoute.length > 0) {
+        allPoints.push(...currentRoute);
+      }
+      
+      // Thêm điểm từ các tuyến đường đã lưu
+      if (allRoutes && allRoutes.length > 0) {
+        allRoutes.forEach(route => {
+          if (route.coordinates && route.coordinates.length > 0) {
+            allPoints.push(...route.coordinates);
+          }
+        });
+      }
+      
+      // Thêm điểm từ caravan nếu có
+      if (window.caravanAnimation) {
+        const caravanPosition = window.caravanAnimation.getCaravanPosition();
+        if (caravanPosition) {
+          allPoints.push(caravanPosition);
+        }
+        
+        // Thêm điểm từ tuyến đường thời gian thực
+        if (window.caravanAnimation.realTimeRoute && window.caravanAnimation.realTimeRoute.length > 0) {
+          allPoints.push(...window.caravanAnimation.realTimeRoute);
+        }
+      }
+      
+      // Thêm điểm từ person trail nếu có
+      if (personTrail && personTrail.length > 0) {
+        allPoints.push(...personTrail);
+      }
+      
+      // Thêm điểm từ caravan trail nếu có
+      if (caravanTrail && caravanTrail.length > 0) {
+        allPoints.push(...caravanTrail);
+      }
+      
+      if (allPoints.length < 2) {
+        alert('Không đủ điểm để thu nhỏ giao diện!');
+        return;
+      }
+      
+      console.log('Thu nhỏ giao diện theo tất cả tuyến đường:', allPoints);
+      
+      // Tạo bounds từ tất cả điểm
+      const bounds = L.latLngBounds(allPoints);
+      
+      // Tính toán padding động dựa trên kích thước tuyến đường
+      const routeDistance = calculateDistance(allPoints);
+      let padding = [60, 60]; // Padding mặc định
+      
+      if (routeDistance > 10) {
+        // Tuyến đường dài - padding lớn hơn
+        padding = [80, 80];
+      } else if (routeDistance > 5) {
+        // Tuyến đường trung bình
+        padding = [70, 70];
+      } else if (routeDistance < 1) {
+        // Tuyến đường ngắn - padding nhỏ hơn
+        padding = [40, 40];
+      }
+      
+      // Tính toán zoom level tối ưu
+      let maxZoom = 16;
+      if (routeDistance > 20) {
+        maxZoom = 12; // Tuyến đường rất dài - zoom xa hơn
+      } else if (routeDistance > 10) {
+        maxZoom = 14; // Tuyến đường dài
+      } else if (routeDistance < 0.5) {
+        maxZoom = 18; // Tuyến đường rất ngắn - zoom gần hơn
+      }
+      
+      // Fit map vào bounds với animation mượt mà
+      map.fitBounds(bounds, {
+        padding: padding,
+        maxZoom: maxZoom,
+        minZoom: 10, // Giới hạn zoom tối thiểu
+        animate: true,
+        duration: 2.0,
+        easeLinearity: 0.25
+      });
+      
+      updateStatus(`🔍 Đã thu nhỏ giao diện theo tất cả tuyến đường (${allPoints.length} điểm, ${routeDistance.toFixed(2)} km)`);
+      console.log('Đã thu nhỏ giao diện theo tất cả tuyến đường');
+    }
+    
+    // Hàm tự động thu nhỏ giao diện theo tuyến đường hiện tại
+    function autoFitToCurrentRoute() {
+      if (currentRoute.length < 2) {
+        alert('Chưa có tuyến đường để thu nhỏ giao diện!');
+        return;
+      }
+      
+      console.log('Tự động thu nhỏ giao diện theo tuyến đường hiện tại:', currentRoute);
+      
+      // Tạo bounds từ tuyến đường hiện tại
+      const bounds = L.latLngBounds(currentRoute);
+      
+      // Tính toán khoảng cách tuyến đường
+      const routeDistance = calculateDistance(currentRoute);
+      
+      // Tính toán padding và zoom level tối ưu
+      let padding = [50, 50];
+      let maxZoom = 16;
+      
+      if (routeDistance > 10) {
+        padding = [70, 70];
+        maxZoom = 14;
+      } else if (routeDistance > 5) {
+        padding = [60, 60];
+        maxZoom = 15;
+      } else if (routeDistance < 1) {
+        padding = [40, 40];
+        maxZoom = 17;
+      } else if (routeDistance < 0.5) {
+        padding = [30, 30];
+        maxZoom = 18;
+      }
+      
+      // Fit map vào bounds với animation mượt mà
+      map.fitBounds(bounds, {
+        padding: padding,
+        maxZoom: maxZoom,
+        minZoom: 12,
+        animate: true,
+        duration: 1.5,
+        easeLinearity: 0.25
+      });
+      
+      updateStatus(`🎯 Đã tự động thu nhỏ giao diện theo tuyến đường hiện tại (${routeDistance.toFixed(2)} km)`);
+    }
+    
+    // Hàm tự động thu nhỏ giao diện khi vẽ tuyến đường
+    function autoFitOnRouteDraw() {
+      if (currentRoute.length >= 2 && autoFitEnabled) {
+        // Chỉ tự động thu nhỏ khi có ít nhất 2 điểm và chế độ auto-fit được bật
+        setTimeout(() => {
+          autoFitToCurrentRoute();
+        }, 300); // Delay 300ms để đảm bảo polyline đã được vẽ xong
+      }
+    }
+    
+    // Hàm thu nhỏ bản đồ để xem tất cả mục tiêu
+    function fitMapToAllTargets() {
+      if (targets.length === 0) {
+        updateStatus('Không có mục tiêu nào để thu nhỏ bản đồ');
+        return;
+      }
+      
+      // Tạo bounds từ tất cả mục tiêu
+      const targetCoords = targets.map(target => target.coords);
+      const bounds = L.latLngBounds(targetCoords);
+      
+      // Tính toán khoảng cách giữa các mục tiêu xa nhất
+      let maxDistance = 0;
+      for (let i = 0; i < targets.length; i++) {
+        for (let j = i + 1; j < targets.length; j++) {
+          const distance = calculateDistanceBetweenPoints(targets[i].coords, targets[j].coords);
+          if (distance > maxDistance) {
+            maxDistance = distance;
+          }
+        }
+      }
+      
+      // Tính toán padding và zoom level tối ưu dựa trên khoảng cách
+      let padding = [80, 80];
+      let maxZoom = 14;
+      let minZoom = 10;
+      
+      if (maxDistance > 50000) { // > 50km
+        padding = [120, 120];
+        maxZoom = 10;
+        minZoom = 8;
+      } else if (maxDistance > 20000) { // > 20km
+        padding = [100, 100];
+        maxZoom = 12;
+        minZoom = 9;
+      } else if (maxDistance > 10000) { // > 10km
+        padding = [90, 90];
+        maxZoom = 13;
+        minZoom = 10;
+      } else if (maxDistance > 5000) { // > 5km
+        padding = [80, 80];
+        maxZoom = 14;
+        minZoom = 11;
+      } else if (maxDistance > 2000) { // > 2km
+        padding = [70, 70];
+        maxZoom = 15;
+        minZoom = 12;
+      } else { // < 2km
+        padding = [60, 60];
+        maxZoom = 16;
+        minZoom = 13;
+      }
+      
+      // Fit map vào bounds với animation mượt mà
+      map.fitBounds(bounds, {
+        padding: padding,
+        maxZoom: maxZoom,
+        minZoom: minZoom,
+        animate: true,
+        duration: 2.0,
+        easeLinearity: 0.25
+      });
+      
+      updateStatus(`🎯 Đã thu nhỏ bản đồ để xem tất cả ${targets.length} mục tiêu (khoảng cách max: ${(maxDistance/1000).toFixed(1)} km)`);
+    }
+    
+    // Hàm thu nhỏ bản đồ để xem mục tiêu gần
+    function fitMapToNearbyTargets(nearbyTargets) {
+      if (!nearbyTargets || nearbyTargets.length === 0) {
+        return;
+      }
+      
+      // Tạo bounds từ mục tiêu gần và tuyến đường hiện tại
+      const allPoints = [];
+      
+      // Thêm tọa độ mục tiêu gần
+      nearbyTargets.forEach(target => {
+        allPoints.push(target.coords);
+      });
+      
+      // Thêm tọa độ tuyến đường hiện tại nếu có
+      if (currentRoute && currentRoute.length > 0) {
+        allPoints.push(...currentRoute);
+      }
+      
+      if (allPoints.length < 2) {
+        return;
+      }
+      
+      // Tạo bounds từ tất cả điểm
+      const bounds = L.latLngBounds(allPoints);
+      
+      // Tính toán khoảng cách giữa các điểm xa nhất
+      let maxDistance = 0;
+      for (let i = 0; i < allPoints.length; i++) {
+        for (let j = i + 1; j < allPoints.length; j++) {
+          const distance = calculateDistanceBetweenPoints(allPoints[i], allPoints[j]);
+          if (distance > maxDistance) {
+            maxDistance = distance;
+          }
+        }
+      }
+      
+      // Tính toán padding và zoom level tối ưu
+      let padding = [60, 60];
+      let maxZoom = 15;
+      let minZoom = 11;
+      
+      if (maxDistance > 20000) { // > 20km
+        padding = [100, 100];
+        maxZoom = 12;
+        minZoom = 9;
+      } else if (maxDistance > 10000) { // > 10km
+        padding = [80, 80];
+        maxZoom = 13;
+        minZoom = 10;
+      } else if (maxDistance > 5000) { // > 5km
+        padding = [70, 70];
+        maxZoom = 14;
+        minZoom = 11;
+      } else if (maxDistance > 2000) { // > 2km
+        padding = [60, 60];
+        maxZoom = 15;
+        minZoom = 12;
+      } else { // < 2km
+        padding = [50, 50];
+        maxZoom = 16;
+        minZoom = 13;
+      }
+      
+      // Fit map vào bounds với animation mượt mà
+      map.fitBounds(bounds, {
+        padding: padding,
+        maxZoom: maxZoom,
+        minZoom: minZoom,
+        animate: true,
+        duration: 1.5,
+        easeLinearity: 0.25
+      });
+      
+      updateStatus(`🎯 Đã thu nhỏ bản đồ để xem ${nearbyTargets.length} mục tiêu gần và tuyến đường (khoảng cách max: ${(maxDistance/1000).toFixed(1)} km)`);
+    }
+    
+    // Hàm thu nhỏ giao diện thông minh
+    function smartFitToRoute() {
+      const allPoints = [];
+      
+      // Thu thập tất cả điểm từ các nguồn khác nhau
+      if (currentRoute && currentRoute.length > 0) {
+        allPoints.push(...currentRoute);
+      }
+      
+      if (allRoutes && allRoutes.length > 0) {
+        allRoutes.forEach(route => {
+          if (route.coordinates && route.coordinates.length > 0) {
+            allPoints.push(...route.coordinates);
+          }
+        });
+      }
+      
+      if (personTrail && personTrail.length > 0) {
+        allPoints.push(...personTrail);
+      }
+      
+      if (caravanTrail && caravanTrail.length > 0) {
+        allPoints.push(...caravanTrail);
+      }
+      
+      if (window.caravanAnimation) {
+        const caravanPosition = window.caravanAnimation.getCaravanPosition();
+        if (caravanPosition) {
+          allPoints.push(caravanPosition);
+        }
+        
+        if (window.caravanAnimation.realTimeRoute && window.caravanAnimation.realTimeRoute.length > 0) {
+          allPoints.push(...window.caravanAnimation.realTimeRoute);
+        }
+      }
+      
+      if (allPoints.length < 2) {
+        alert('Không đủ điểm để thu nhỏ giao diện!');
+        return;
+      }
+      
+      // Tính toán thống kê tuyến đường
+      const routeDistance = calculateDistance(allPoints);
+      const pointCount = allPoints.length;
+      
+      // Thuật toán thông minh để tính toán padding và zoom
+      let padding = [50, 50];
+      let maxZoom = 16;
+      let minZoom = 10;
+      
+      // Điều chỉnh dựa trên khoảng cách
+      if (routeDistance > 20) {
+        padding = [100, 100];
+        maxZoom = 12;
+        minZoom = 8;
+      } else if (routeDistance > 10) {
+        padding = [80, 80];
+        maxZoom = 14;
+        minZoom = 10;
+      } else if (routeDistance > 5) {
+        padding = [60, 60];
+        maxZoom = 15;
+        minZoom = 11;
+      } else if (routeDistance > 2) {
+        padding = [50, 50];
+        maxZoom = 16;
+        minZoom = 12;
+      } else if (routeDistance > 1) {
+        padding = [40, 40];
+        maxZoom = 17;
+        minZoom = 13;
+      } else {
+        padding = [30, 30];
+        maxZoom = 18;
+        minZoom = 14;
+      }
+      
+      // Điều chỉnh dựa trên số lượng điểm
+      if (pointCount > 50) {
+        padding[0] += 20;
+        padding[1] += 20;
+        maxZoom = Math.min(maxZoom, 15);
+      } else if (pointCount < 10) {
+        padding[0] = Math.max(padding[0] - 10, 20);
+        padding[1] = Math.max(padding[1] - 10, 20);
+        maxZoom = Math.min(maxZoom + 1, 18);
+      }
+      
+      // Tạo bounds và fit map
+      const bounds = L.latLngBounds(allPoints);
+      
+      map.fitBounds(bounds, {
+        padding: padding,
+        maxZoom: maxZoom,
+        minZoom: minZoom,
+        animate: true,
+        duration: 2.0,
+        easeLinearity: 0.25
+      });
+      
+      updateStatus(`🧠 Đã thu nhỏ giao diện thông minh (${pointCount} điểm, ${routeDistance.toFixed(2)} km, zoom: ${maxZoom})`);
+    }
+    
+    // Hàm thu nhỏ giao diện theo tuyến đường đã chọn
+    function fitToSelectedRoute() {
+      const selector = document.getElementById('routeSelector');
+      const selectedIndex = parseInt(selector.value);
+      
+      if (selectedIndex === -1) {
+        alert('Vui lòng chọn tuyến đường để thu nhỏ giao diện!');
+        return;
+      }
+      
+      const selectedRoute = allRoutes[selectedIndex];
+      if (selectedRoute && selectedRoute.coordinates && selectedRoute.coordinates.length >= 2) {
+        const bounds = L.latLngBounds(selectedRoute.coordinates);
+        const routeDistance = selectedRoute.distance || calculateDistance(selectedRoute.coordinates);
+        
+        // Tính toán padding và zoom tối ưu
+        let padding = [50, 50];
+        let maxZoom = 16;
+        
+        if (routeDistance > 10) {
+          padding = [70, 70];
+          maxZoom = 14;
+        } else if (routeDistance > 5) {
+          padding = [60, 60];
+          maxZoom = 15;
+        } else if (routeDistance < 1) {
+          padding = [40, 40];
+          maxZoom = 17;
+        }
+        
+        map.fitBounds(bounds, {
+          padding: padding,
+          maxZoom: maxZoom,
+          minZoom: 12,
+          animate: true,
+          duration: 1.5,
+          easeLinearity: 0.25
+        });
+        
+        updateStatus(`🎯 Đã thu nhỏ giao diện theo tuyến đường: ${selectedRoute.name} (${routeDistance.toFixed(2)} km)`);
+      }
+    }
+    
+    // Hàm bật/tắt chế độ tự động thu nhỏ giao diện
+    function toggleAutoFit() {
+      autoFitEnabled = !autoFitEnabled;
+      const btn = document.getElementById('autoFitBtn');
+      
+      if (autoFitEnabled) {
+        btn.textContent = '🔧 Tự động thu nhỏ (BẬT)';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-success');
+        updateStatus('🔧 Đã bật chế độ tự động thu nhỏ giao diện');
+      } else {
+        btn.textContent = '🔧 Tự động thu nhỏ (TẮT)';
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-primary');
+        updateStatus('🔧 Đã tắt chế độ tự động thu nhỏ giao diện');
+      }
+    }
+    
+    // Hàm hiển thị thống kê thu nhỏ giao diện
+    function showAutoFitStats() {
+      const allPoints = [];
+      const stats = {
+        currentRoute: { points: 0, distance: 0 },
+        savedRoutes: { count: 0, totalPoints: 0, totalDistance: 0 },
+        personTrail: { points: 0, distance: 0 },
+        caravanTrail: { points: 0, distance: 0 },
+        caravanPosition: null,
+        realTimeRoute: { points: 0, distance: 0 }
+      };
+      
+      // Thu thập thống kê từ tuyến đường hiện tại
+      if (currentRoute && currentRoute.length > 0) {
+        stats.currentRoute.points = currentRoute.length;
+        stats.currentRoute.distance = calculateDistance(currentRoute);
+        allPoints.push(...currentRoute);
+      }
+      
+      // Thu thập thống kê từ các tuyến đường đã lưu
+      if (allRoutes && allRoutes.length > 0) {
+        stats.savedRoutes.count = allRoutes.length;
+        allRoutes.forEach(route => {
+          if (route.coordinates && route.coordinates.length > 0) {
+            stats.savedRoutes.totalPoints += route.coordinates.length;
+            stats.savedRoutes.totalDistance += route.distance || calculateDistance(route.coordinates);
+            allPoints.push(...route.coordinates);
+          }
+        });
+      }
+      
+      // Thu thập thống kê từ person trail
+      if (personTrail && personTrail.length > 0) {
+        stats.personTrail.points = personTrail.length;
+        stats.personTrail.distance = calculateDistance(personTrail);
+        allPoints.push(...personTrail);
+      }
+      
+      // Thu thập thống kê từ caravan trail
+      if (caravanTrail && caravanTrail.length > 0) {
+        stats.caravanTrail.points = caravanTrail.length;
+        stats.caravanTrail.distance = calculateDistance(caravanTrail);
+        allPoints.push(...caravanTrail);
+      }
+      
+      // Thu thập thống kê từ caravan animation
+      if (window.caravanAnimation) {
+        const caravanPosition = window.caravanAnimation.getCaravanPosition();
+        if (caravanPosition) {
+          stats.caravanPosition = caravanPosition;
+          allPoints.push(caravanPosition);
+        }
+        
+        if (window.caravanAnimation.realTimeRoute && window.caravanAnimation.realTimeRoute.length > 0) {
+          stats.realTimeRoute.points = window.caravanAnimation.realTimeRoute.length;
+          stats.realTimeRoute.distance = calculateDistance(window.caravanAnimation.realTimeRoute);
+          allPoints.push(...window.caravanAnimation.realTimeRoute);
+        }
+      }
+      
+      // Tính toán tổng quan
+      const totalPoints = allPoints.length;
+      const totalDistance = calculateDistance(allPoints);
+      const currentZoom = map.getZoom();
+      const currentCenter = map.getCenter();
+      
+      const statsContent = `
+        <div style="min-width: 400px; max-height: 600px; overflow-y: auto;">
+          <h4 style="margin: 0 0 15px 0; color: #17a2b8; border-bottom: 2px solid #17a2b8; padding-bottom: 8px;">
+            📊 Thống kê thu nhỏ giao diện
+          </h4>
+          
+          <div style="margin-bottom: 15px; padding: 10px; background: #e3f2fd; border-radius: 5px;">
+            <h5 style="margin: 0 0 10px 0; color: #1565c0;">🎯 Tổng quan</h5>
+            <p style="margin: 5px 0;"><strong>Tổng số điểm:</strong> ${totalPoints}</p>
+            <p style="margin: 5px 0;"><strong>Tổng khoảng cách:</strong> ${totalDistance.toFixed(2)} km</p>
+            <p style="margin: 5px 0;"><strong>Zoom hiện tại:</strong> ${currentZoom}</p>
+            <p style="margin: 5px 0;"><strong>Trung tâm bản đồ:</strong> ${currentCenter.lat.toFixed(6)}, ${currentCenter.lng.toFixed(6)}</p>
+            <p style="margin: 5px 0;"><strong>Auto-fit:</strong> ${autoFitEnabled ? 'BẬT' : 'TẮT'}</p>
+          </div>
+          
+          <div style="margin-bottom: 15px; padding: 10px; background: #f3e5f5; border-radius: 5px;">
+            <h5 style="margin: 0 0 10px 0; color: #7b1fa2;">🛣️ Tuyến đường hiện tại</h5>
+            <p style="margin: 5px 0;"><strong>Số điểm:</strong> ${stats.currentRoute.points}</p>
+            <p style="margin: 5px 0;"><strong>Khoảng cách:</strong> ${stats.currentRoute.distance.toFixed(2)} km</p>
+          </div>
+          
+          <div style="margin-bottom: 15px; padding: 10px; background: #e8f5e8; border-radius: 5px;">
+            <h5 style="margin: 0 0 10px 0; color: #2e7d32;">💾 Tuyến đường đã lưu</h5>
+            <p style="margin: 5px 0;"><strong>Số tuyến:</strong> ${stats.savedRoutes.count}</p>
+            <p style="margin: 5px 0;"><strong>Tổng điểm:</strong> ${stats.savedRoutes.totalPoints}</p>
+            <p style="margin: 5px 0;"><strong>Tổng khoảng cách:</strong> ${stats.savedRoutes.totalDistance.toFixed(2)} km</p>
+          </div>
+          
+          <div style="margin-bottom: 15px; padding: 10px; background: #fff3cd; border-radius: 5px;">
+            <h5 style="margin: 0 0 10px 0; color: #856404;">👤 Vệt người di chuyển</h5>
+            <p style="margin: 5px 0;"><strong>Số điểm:</strong> ${stats.personTrail.points}</p>
+            <p style="margin: 5px 0;"><strong>Khoảng cách:</strong> ${stats.personTrail.distance.toFixed(2)} km</p>
+          </div>
+          
+          <div style="margin-bottom: 15px; padding: 10px; background: #f8d7da; border-radius: 5px;">
+            <h5 style="margin: 0 0 10px 0; color: #721c24;">🚶 Vệt Khối người</h5>
+            <p style="margin: 5px 0;"><strong>Số điểm:</strong> ${stats.caravanTrail.points}</p>
+            <p style="margin: 5px 0;"><strong>Khoảng cách:</strong> ${stats.caravanTrail.distance.toFixed(2)} km</p>
+            <p style="margin: 5px 0;"><strong>Vị trí Khối:</strong> ${stats.caravanPosition ? `${stats.caravanPosition[0].toFixed(6)}, ${stats.caravanPosition[1].toFixed(6)}` : 'Không xác định'}</p>
+          </div>
+          
+          <div style="margin-bottom: 15px; padding: 10px; background: #d1ecf1; border-radius: 5px;">
+            <h5 style="margin: 0 0 10px 0; color: #0c5460;">⏰ Tuyến đường thời gian thực</h5>
+            <p style="margin: 5px 0;"><strong>Số điểm:</strong> ${stats.realTimeRoute.points}</p>
+            <p style="margin: 5px 0;"><strong>Khoảng cách:</strong> ${stats.realTimeRoute.distance.toFixed(2)} km</p>
+          </div>
+          
+          <div style="padding: 10px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid #17a2b8;">
+            <strong>💡 Gợi ý:</strong><br>
+            • Sử dụng "🧠 Thu nhỏ thông minh" để tự động tính toán zoom tối ưu<br>
+            • Bật "🔧 Tự động thu nhỏ" để tự động điều chỉnh khi vẽ tuyến đường<br>
+            • Sử dụng "🎯 Tự động thu nhỏ tuyến hiện tại" để xem tuyến đường hiện tại
+          </div>
+        </div>
+      `;
+      
+      // Hiển thị popup thống kê
+      L.popup({
+        maxWidth: 450,
+        maxHeight: 700
+      })
+      .setLatLng(map.getCenter())
+      .setContent(statsContent)
+      .openOn(map);
+      
+      updateStatus(`📊 Đã hiển thị thống kê thu nhỏ giao diện (${totalPoints} điểm, ${totalDistance.toFixed(2)} km)`);
+    }
+    
+    
+    
     // Hàm reset view về mặc định
     function resetView() {
       map.setView([21.0365, 105.8341], 15);
       updateStatus('Đã reset view về mặc định (tổng quan)');
+    }
+    
+    // Hàm bật/tắt chế độ hiệu suất cao
+    function togglePerformanceMode() {
+      highPerformanceMode = !highPerformanceMode;
+      const btn = document.getElementById('performanceBtn');
+      
+      if (highPerformanceMode) {
+        btn.textContent = '⚡ Hiệu suất cao (BẬT)';
+        btn.classList.remove('btn-warning');
+        btn.classList.add('btn-info');
+        updateStatus('⚡ Đã bật chế độ hiệu suất cao - Vẽ tuyến đường mượt mà hơn');
+      } else {
+        btn.textContent = '⚡ Hiệu suất cao (TẮT)';
+        btn.classList.remove('btn-info');
+        btn.classList.add('btn-warning');
+        updateStatus('⚡ Đã tắt chế độ hiệu suất cao - Hiển thị đầy đủ tính năng');
+      }
     }
     
     // Hàm hoàn thành tuyến đường
@@ -2643,6 +4580,7 @@
       
       const selectedColor = document.getElementById('routeColor').value;
       routePolyline = L.polyline(currentRoute, {
+        pane: 'routesPane',
         color: selectedColor,
         weight: 6,
         opacity: 0.9,
@@ -2698,6 +4636,7 @@
         
         // Tạo polyline cho tuyến đường
         const polyline = L.polyline(route.coordinates, {
+          pane: 'routesPane',
           color: routeColor,
           weight: 4,
           opacity: 0.8,
@@ -2966,11 +4905,162 @@
     }
     
     // Khởi tạo
-    updateStatus('Sẵn sàng vẽ tuyến đường');
+    updateStatus('Sẵn sàng vẽ tuyến đường - Đang tải sẵn tuyến đường...');
     loadRoutesFromStorage(); // Tải dữ liệu từ localStorage khi khởi động
     loadTargetsFromStorage(); // Tải targets từ localStorage khi khởi động
     updateTargetSelector(); // Cập nhật target selector
     
+    // Tự động tải sẵn tuyến đường từ agents.json
+    setTimeout(() => {
+      loadAndDrawPredefinedRoutes();
+    }, 1000);
+    
+    // Mặc định bật hiển thị icon hướng
+    const directionBtn = document.getElementById('directionBtn');
+    directionBtn.textContent = '🧭 Hiển thị hướng di chuyển (BẬT)';
+    directionBtn.classList.remove('btn-info');
+    directionBtn.classList.add('btn-success');
+    
+    // ===== CHỈ ĐƯỜNG (OSRM) =====
+    async function searchDirections() {
+      try {
+        const startInput = document.getElementById('directionsStart').value.trim();
+        const endInput = document.getElementById('directionsEnd').value.trim();
+        const profile = document.getElementById('directionsProfile').value; // car | foot | bike
+        
+        if (!startInput || !endInput) {
+          alert('Vui lòng nhập đầy đủ Điểm bắt đầu và Điểm đến');
+          return;
+        }
+        
+        // Parse to coords if user typed "lat, lng", else geocode
+        const parseCoords = (text) => {
+          const m = text.match(/^\s*(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)\s*$/);
+          if (!m) return null;
+          return [parseFloat(m[1]), parseFloat(m[2])];
+        };
+        
+        let startCoords = parseCoords(startInput);
+        let endCoords = parseCoords(endInput);
+        
+        if (!startCoords) startCoords = await geocodeAddress(startInput);
+        if (!endCoords) endCoords = await geocodeAddress(endInput);
+        
+        if (!startCoords || !endCoords) {
+          alert('Không tìm thấy tọa độ cho địa chỉ đã nhập');
+          return;
+        }
+        
+        // Clear previous directions
+        clearDirections();
+        
+        // Map profile to OSRM profile name
+        const osrmProfile = profile === 'car' ? 'car' : (profile === 'foot' ? 'foot' : 'bike');
+        
+        directionsControl = L.Routing.control({
+          waypoints: [
+            L.latLng(startCoords[0], startCoords[1]),
+            L.latLng(endCoords[0], endCoords[1])
+          ],
+          router: L.Routing.osrmv1({ serviceUrl: 'https://router.project-osrm.org/route/v1', profile: osrmProfile }),
+          routeWhileDragging: false,
+          addWaypoints: true,
+          draggableWaypoints: true,
+          showAlternatives: true,
+          altLineOptions: {
+            styles: [{ color: '#999', opacity: 0.6, weight: 4, dashArray: '6,6' }]
+          },
+          lineOptions: {
+            styles: [{ color: '#007bff', opacity: 0.9, weight: 5 }],
+            extendToWaypoints: true
+          },
+          createMarker: function(i, wp, nWps) {
+            const isStart = i === 0;
+            const isEnd = i === nWps - 1;
+            const icon = L.divIcon({
+              className: 'label-icon',
+              html: `<div style="background:${isStart ? '#28a745' : (isEnd ? '#dc3545' : '#007bff')};width:28px;height:28px;border-radius:50%;border:3px solid white;box-shadow:0 3px 8px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">${isStart ? 'S' : (isEnd ? 'E' : i)}</div>`,
+              iconSize: [28, 28],
+              iconAnchor: [14, 14]
+            });
+            return L.marker(wp.latLng, { icon });
+          }
+        }).addTo(map);
+        
+        // Fit bounds to route when ready
+        directionsControl.on('routesfound', function(e) {
+          const route = e.routes[0];
+          const coordinates = route.coordinates.map(c => [c.lat, c.lng]);
+          const bounds = L.latLngBounds(coordinates);
+          map.fitBounds(bounds, { padding: [40, 40] });
+
+          startDirectionsAnimation(coordinates);
+        });
+        
+        updateStatus('🧭 Đã tìm chỉ đường');
+      } catch (err) {
+        console.error('Lỗi chỉ đường:', err);
+        alert('Không thể tìm chỉ đường. Vui lòng thử lại.');
+      }
+    }
+    
+    function clearDirections() {
+      if (directionsControl) {
+        map.removeControl(directionsControl);
+        directionsControl = null;
+      }
+      stopDirectionsAnimation();
+      if (directionsMarker) {
+        map.removeLayer(directionsMarker);
+        directionsMarker = null;
+      }
+    }
+
+    function startDirectionsAnimation(coords) {
+      stopDirectionsAnimation();
+      directionsAnimCoords = Array.isArray(coords) ? coords : [];
+      if (directionsAnimCoords.length === 0) return;
+
+      // Tạo marker nếu chưa có
+      if (!directionsMarker) {
+        const movingIcon = L.divIcon({
+          className: 'label-icon',
+          html: `<div style="background:#007bff;width:18px;height:18px;border-radius:50%;border:3px solid white;box-shadow:0 4px 12px rgba(0,0,0,0.5);"></div>`,
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+        directionsMarker = L.marker(directionsAnimCoords[0], { icon: movingIcon, pane: 'labelsPane' }).addTo(map);
+      } else {
+        directionsMarker.setLatLng(directionsAnimCoords[0]);
+      }
+
+      directionsAnimIndex = 0;
+      directionsAnimTimer = setInterval(() => {
+        directionsAnimIndex++;
+        if (directionsAnimIndex >= directionsAnimCoords.length) {
+          stopDirectionsAnimation();
+          return;
+        }
+        directionsMarker.setLatLng(directionsAnimCoords[directionsAnimIndex]);
+      }, directionsAnimSpeedMs);
+    }
+
+    function stopDirectionsAnimation() {
+      if (directionsAnimTimer) {
+        clearInterval(directionsAnimTimer);
+        directionsAnimTimer = null;
+      }
+    }
+
+    // Fallback: nếu geocodeAddress chưa được load vì bất kỳ lý do gì
+    if (typeof geocodeAddress !== 'function') {
+      async function geocodeAddress(address) {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`);
+        const data = await res.json();
+        if (data.length > 0) return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+        return null;
+      }
+    }
     // Khởi tạo mặc định không hiển thị mục tiêu
     setTimeout(() => {
       // Mặc định bật chế độ hiển thị đường phố rõ ràng
@@ -3135,10 +5225,8 @@
         updateTargetSelector();
         clearTargetForm();
         
-        // Nếu đang hiển thị targets thì vẽ lại
-        if (targetMarkers.length > 0) {
-          showAllTargets();
-        }
+        // Ẩn tất cả markers
+        hideAllTargets();
         
         updateStatus(`Đã xóa target: ${target.name}`);
       }
@@ -3381,6 +5469,526 @@
       updateStatus('Click vào bản đồ để lấy tọa độ cho target');
     }
     
+    // Khởi tạo đối tượng Khối người
+    let caravanAnimation = null;
+
+    // Hàm điều chỉnh độ sáng màu
+    function adjustBrightness(color, percent) {
+      const num = parseInt(color.replace("#",""), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = (num >> 16) + amt;
+      const G = (num >> 8 & 0x00FF) + amt;
+      const B = (num & 0x0000FF) + amt;
+      return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+        (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+        (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
+    }
+
+    // Hàm hiển thị/ẩn Khối người
+    function toggleCaravan() {
+      const btn = document.getElementById('caravanBtn');
+      
+      if (!caravanAnimation) {
+        // Tạo đối tượng Khối người
+        caravanAnimation = new CaravanAnimation(map);
+        
+        // Set số lượng người từ slider
+        const sizeInput = document.getElementById('caravanSize');
+        const size = parseInt(sizeInput.value);
+        caravanAnimation.setCaravanSize(size);
+        
+        // Lấy vị trí bắt đầu từ tuyến đường nếu có, nếu không thì lấy trung tâm bản đồ
+        let startPosition;
+        if (currentRoute.length > 0) {
+          const safeLatLng = createSafeLatLng(currentRoute[0]);
+          if (safeLatLng) {
+            startPosition = safeLatLng;
+            updateStatus(`🚶 Đã hiển thị Khối người (${size} người) tại điểm bắt đầu tuyến đường`);
+          } else {
+            startPosition = map.getCenter();
+            updateStatus(`🚶 Đã hiển thị Khối người (${size} người) tại trung tâm bản đồ (lỗi tọa độ)`);
+          }
+        } else {
+          startPosition = map.getCenter();
+          updateStatus(`🚶 Đã hiển thị Khối người (${size} người) tại trung tâm bản đồ (chưa có tuyến đường)`);
+        }
+        
+        caravanAnimation.createCaravan(startPosition);
+        
+        // Di chuyển bản đồ đến vị trí Khối người nếu có tuyến đường
+        if (currentRoute.length > 0) {
+          map.setView(startPosition, 16);
+        }
+        
+        btn.textContent = '🚶 Ẩn Khối người';
+        btn.classList.remove('btn-info');
+        btn.classList.add('btn-warning');
+      } else {
+        // Ẩn Khối người
+        caravanAnimation.clearCaravan();
+        caravanAnimation = null;
+        
+        btn.textContent = '🚶 Hiển thị Khối người';
+        btn.classList.remove('btn-warning');
+        btn.classList.add('btn-info');
+        updateStatus('Đã ẩn Khối người');
+      }
+    }
+
+    // Biến quản lý chế độ vẽ trực tiếp
+    let isLiveDrawingMode = false;
+    let liveDrawingInterval = null;
+
+    // Hàm bắt đầu di chuyển Khối người
+    function startCaravanMovement() {
+      if (!caravanAnimation) {
+        alert('Vui lòng hiển thị Khối người trước!');
+        return;
+      }
+      
+      if (currentRoute.length < 2) {
+        alert('Vui lòng tạo tuyến đường trước!');
+        return;
+      }
+      
+      // Kiểm tra xem Khối người có ở vị trí bắt đầu tuyến đường không
+      const caravanPosition = caravanAnimation.getCaravanPosition();
+      if (caravanPosition) {
+        const routeStart = currentRoute[0];
+        const distance = calculateDistanceBetweenPoints(caravanPosition, routeStart);
+        
+        if (distance > 100) { // Nếu cách xa hơn 100m
+          if (confirm('Khối người không ở vị trí bắt đầu tuyến đường. Bạn có muốn di chuyển Khối người về vị trí bắt đầu không?')) {
+            caravanAnimation.createCaravan(L.latLng(routeStart[0], routeStart[1]));
+            // Tự động thu nhỏ giao diện theo tuyến đường (chỉ khi bật auto-fit)
+            if (autoFitEnabled) {
+              setTimeout(() => {
+                autoFitToCurrentRoute();
+              }, 500);
+            }
+            updateStatus('🚶 Đã di chuyển Khối người về vị trí bắt đầu tuyến đường');
+          } else {
+            updateStatus('🚶 Bắt đầu di chuyển từ vị trí hiện tại');
+          }
+        }
+      }
+      
+      const startBtn = document.getElementById('startCaravanBtn');
+      const stopBtn = document.getElementById('stopCaravanBtn');
+      
+      startBtn.disabled = true;
+      startBtn.textContent = '▶️ Đang di chuyển...';
+      stopBtn.disabled = false;
+      
+      caravanAnimation.startCaravanMovement(currentRoute);
+      
+      // Tự động thu nhỏ giao diện sau khi bắt đầu di chuyển (chỉ khi bật auto-fit)
+      if (autoFitEnabled) {
+        setTimeout(() => {
+          autoFitToCurrentRoute();
+        }, 1000);
+      }
+      
+      updateStatus('🚶 Đã bắt đầu di chuyển Khối người theo tuyến đường');
+    }
+
+    // Hàm bật/tắt chế độ vẽ trực tiếp
+    function toggleLiveDrawingMode() {
+      isLiveDrawingMode = !isLiveDrawingMode;
+      const btn = document.getElementById('liveDrawingBtn');
+      
+      if (isLiveDrawingMode) {
+        btn.textContent = '🎨 Vẽ trực tiếp (BẬT)';
+        btn.classList.remove('btn-info');
+        btn.classList.add('btn-success');
+        
+        // Bắt đầu chế độ vẽ trực tiếp
+        startLiveDrawingMode();
+        updateStatus('🎨 Đã bật chế độ vẽ trực tiếp - Khối người sẽ di chuyển theo tuyến đường khi bạn vẽ');
+      } else {
+        btn.textContent = '🎨 Vẽ trực tiếp (TẮT)';
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-info');
+        
+        // Dừng chế độ vẽ trực tiếp
+        stopLiveDrawingMode();
+        updateStatus('🎨 Đã tắt chế độ vẽ trực tiếp');
+      }
+    }
+
+    // Hàm bắt đầu chế độ vẽ trực tiếp
+    function startLiveDrawingMode() {
+      if (!caravanAnimation) {
+        alert('Vui lòng hiển thị Khối người trước!');
+        isLiveDrawingMode = false;
+        return;
+      }
+      
+      // Kiểm tra xem có tuyến đường không
+      if (currentRoute.length < 2) {
+        updateStatus('🎨 Chế độ vẽ trực tiếp: Vui lòng vẽ tuyến đường để Khối người bắt đầu di chuyển');
+        return;
+      }
+      
+      // Bắt đầu di chuyển theo tuyến đường hiện tại
+      caravanAnimation.startCaravanMovement(currentRoute);
+      
+      // Cập nhật trạng thái nút
+      const startBtn = document.getElementById('startCaravanBtn');
+      const stopBtn = document.getElementById('stopCaravanBtn');
+      
+      startBtn.disabled = true;
+      startBtn.textContent = '▶️ Đang di chuyển...';
+      stopBtn.disabled = false;
+      
+      updateStatus('🎨 Chế độ vẽ trực tiếp: Khối người đang di chuyển theo tuyến đường');
+    }
+
+    // Hàm dừng chế độ vẽ trực tiếp
+    function stopLiveDrawingMode() {
+      if (caravanAnimation) {
+        caravanAnimation.stopCaravanMovement();
+      }
+      
+      // Cập nhật trạng thái nút
+      const startBtn = document.getElementById('startCaravanBtn');
+      const stopBtn = document.getElementById('stopCaravanBtn');
+      
+      startBtn.disabled = false;
+      startBtn.textContent = '▶️ Bắt đầu Khối';
+      stopBtn.disabled = true;
+    }
+
+    // Hàm cập nhật tuyến đường trong chế độ vẽ trực tiếp
+    function updateRouteInLiveMode() {
+      if (isLiveDrawingMode && caravanAnimation && currentRoute.length >= 2) {
+        // Cập nhật tuyến đường cho Khối người đang di chuyển
+        caravanAnimation.updateRoute(currentRoute);
+        updateStatus('🎨 Đã cập nhật tuyến đường trong chế độ vẽ trực tiếp');
+      }
+    }
+
+    // Hàm bật/tắt chế độ vẽ theo thời gian thực
+    function toggleRealTimeDrawing() {
+      if (!caravanAnimation) {
+        alert('Vui lòng hiển thị Khối người trước!');
+        return;
+      }
+      
+      caravanAnimation.toggleRealTimeDrawing();
+      
+      const btn = document.getElementById('realTimeDrawingBtn');
+      if (caravanAnimation.realTimeDrawing) {
+        btn.textContent = '🎯 Vẽ theo thời gian thực (BẬT)';
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-warning');
+        updateStatus('🎯 Đã bật chế độ vẽ theo thời gian thực - Tuyến đường sẽ hiển thị khi Khối người đi qua');
+      } else {
+        btn.textContent = '🎯 Vẽ theo thời gian thực (TẮT)';
+        btn.classList.remove('btn-warning');
+        btn.classList.add('btn-success');
+        updateStatus('🎯 Đã tắt chế độ vẽ theo thời gian thực');
+      }
+    }
+
+    // Hàm dừng di chuyển Khối người
+    function stopCaravanMovement() {
+      if (!caravanAnimation) {
+        return;
+      }
+      
+      caravanAnimation.stopCaravanMovement();
+      
+      const startBtn = document.getElementById('startCaravanBtn');
+      const stopBtn = document.getElementById('stopCaravanBtn');
+      
+      startBtn.disabled = false;
+      startBtn.textContent = '▶️ Bắt đầu Khối';
+      stopBtn.disabled = true;
+      
+      updateStatus('⏹️ Đã dừng di chuyển Khối người');
+    }
+
+    // Hàm thay đổi số lượng người
+    function changeCaravanSize() {
+      if (!caravanAnimation) {
+        return;
+      }
+      
+      const sizeInput = document.getElementById('caravanSize');
+      const sizeValue = document.getElementById('caravanSizeValue');
+      const size = parseInt(sizeInput.value);
+      
+      sizeValue.textContent = `${size} người`;
+      caravanAnimation.setCaravanSize(size);
+      
+      // Tạo lại Khối người với số lượng mới
+      // Lấy vị trí bắt đầu từ tuyến đường nếu có, nếu không thì lấy trung tâm bản đồ
+      let recreatePosition;
+      if (currentRoute.length > 0) {
+        recreatePosition = L.latLng(currentRoute[0][0], currentRoute[0][1]); // Lấy tọa độ đầu tiên của tuyến đường
+      } else {
+        recreatePosition = map.getCenter();
+      }
+      
+      caravanAnimation.createCaravan(recreatePosition);
+      
+      updateStatus(`Đã thay đổi số lượng người: ${size} người`);
+    }
+
+    // Hàm thay đổi tốc độ Khối
+    function changeCaravanSpeed() {
+      if (!caravanAnimation) {
+        return;
+      }
+      
+      const speedInput = document.getElementById('caravanSpeed');
+      const speed = parseInt(speedInput.value);
+      
+      caravanAnimation.setCaravanSpeed(speed);
+      updateStatus(`Đã thay đổi tốc độ Khối: ${speed}ms/điểm`);
+    }
+
+    // Hàm lưu vệt Khối thành tuyến đường
+    function saveCaravanTrailAsRoute() {
+      if (!caravanAnimation) {
+        alert('Vui lòng hiển thị Khối người trước!');
+        return;
+      }
+      
+      const info = caravanAnimation.getCaravanInfo();
+      if (info.trailLength < 2) {
+        alert('Vệt Khối quá ngắn để lưu thành tuyến đường!');
+        return;
+      }
+      
+      // Lưu vệt vào tuyến đường hiện tại
+      currentRoute = [...caravanAnimation.caravanTrail];
+      
+      // Vẽ tuyến đường
+      if (routePolyline) {
+        map.removeLayer(routePolyline);
+      }
+      
+      routePolyline = L.polyline(currentRoute, {
+        color: caravanAnimation.caravanTrailColor,
+        weight: caravanAnimation.caravanTrailWidth,
+        opacity: 0.8,
+        smoothFactor: 1
+      }).addTo(map);
+      
+      // Cập nhật thông tin
+      updateRouteInfo();
+      
+      updateStatus(`✅ Đã lưu vệt Khối thành tuyến đường: ${info.trailLength} điểm`);
+    }
+
+    // Hàm xóa vệt Khối
+    function clearCaravanTrail() {
+      if (!caravanAnimation) {
+        return;
+      }
+      
+      caravanAnimation.clearCaravan();
+      
+      // Lấy vị trí bắt đầu từ tuyến đường nếu có, nếu không thì lấy trung tâm bản đồ
+      let recreatePosition;
+      if (currentRoute.length > 0) {
+        recreatePosition = L.latLng(currentRoute[0][0], currentRoute[0][1]); // Lấy tọa độ đầu tiên của tuyến đường
+      } else {
+        recreatePosition = map.getCenter();
+      }
+      
+      caravanAnimation.createCaravan(recreatePosition);
+      
+      updateStatus('🗑️ Đã xóa vệt Khối');
+    }
+
+    // Hàm reset vị trí Khối
+    function resetCaravanPosition() {
+      if (!caravanAnimation) {
+        alert('Vui lòng hiển thị Khối người trước!');
+        return;
+      }
+      
+      // Lấy vị trí bắt đầu từ tuyến đường nếu có, nếu không thì lấy trung tâm bản đồ
+      let resetPosition;
+      if (currentRoute.length > 0) {
+        resetPosition = L.latLng(currentRoute[0][0], currentRoute[0][1]); // Lấy tọa độ đầu tiên của tuyến đường
+        updateStatus('🔄 Đã reset vị trí Khối về điểm bắt đầu tuyến đường');
+      } else {
+        resetPosition = map.getCenter();
+        updateStatus('🔄 Đã reset vị trí Khối về trung tâm bản đồ');
+      }
+      
+      caravanAnimation.createCaravan(resetPosition);
+    }
+
+    // Hàm hiển thị thông tin Khối
+    function showCaravanInfo() {
+      if (!caravanAnimation) {
+        alert('Vui lòng hiển thị Khối người trước!');
+        return;
+      }
+      
+      const info = caravanAnimation.getCaravanInfo();
+      const infoContent = `
+        <div style="min-width: 320px; padding: 15px;">
+          <h4 style="margin: 0 0 15px 0; color: #ff6b35; border-bottom: 2px solid #ff6b35; padding-bottom: 8px;">
+            🚶 Thông tin Khối người
+          </h4>
+          
+          <div style="margin-bottom: 15px; padding: 10px; background: #fff3e0; border-radius: 5px;">
+            <h5 style="margin: 0 0 10px 0; color: #e65100;">🚶 Thông tin Khối</h5>
+            <p style="margin: 5px 0;"><strong>Trạng thái:</strong> ${info.isMoving ? 'Đang di chuyển' : 'Đứng yên'}</p>
+            <p style="margin: 5px 0;"><strong>Số người:</strong> ${info.size} người</p>
+            <p style="margin: 5px 0;"><strong>Loại icon:</strong> ${getCaravanIconTypeName()}</p>
+            <p style="margin: 5px 0;"><strong>Tốc độ:</strong> ${info.speed}ms/điểm</p>
+            <p style="margin: 5px 0;"><strong>Màu sắc:</strong> <span style="color: ${info.color}; font-weight: bold;">${info.color}</span></p>
+            <p style="margin: 5px 0;"><strong>Vị trí hiện tại:</strong> ${(() => {
+              const pos = caravanAnimation.getCaravanPosition();
+              return pos ? pos.map(coord => coord.toFixed(6)).join(', ') : 'Không xác định';
+            })()}</p>
+            ${currentRoute.length > 0 ? `<p style="margin: 5px 0;"><strong>Điểm bắt đầu tuyến:</strong> ${currentRoute[0].map(coord => coord.toFixed(6)).join(', ')}</p>` : ''}
+          </div>
+          
+          <div style="margin-bottom: 15px; padding: 10px; background: #e3f2fd; border-radius: 5px;">
+            <h5 style="margin: 0 0 10px 0; color: #1565c0;">🛤️ Thông tin vệt</h5>
+            <p style="margin: 5px 0;"><strong>Độ dài:</strong> ${info.trailLength} điểm</p>
+            <p style="margin: 5px 0;"><strong>Tiến độ:</strong> ${info.currentIndex + 1}/${info.routeLength}</p>
+            <p style="margin: 5px 0;"><strong>Khoảng cách:</strong> ${info.trailLength > 1 ? calculateDistance(caravanAnimation.caravanTrail).toFixed(2) : '0'} km</p>
+            <p style="margin: 5px 0;"><strong>Icon di chuyển:</strong> ${info.isMoving ? 'Đang hiển thị' : 'Không hiển thị'}</p>
+          </div>
+          
+          <div style="padding: 10px; background: #fff3cd; border-radius: 5px; border-left: 4px solid #ffc107;">
+            <strong>💡 Hướng dẫn:</strong><br>
+            • Sử dụng "▶️ Bắt đầu Khối" để di chuyển theo tuyến đường<br>
+            • Khối sẽ tạo vệt đường phía sau khi di chuyển<br>
+            • Click "💾 Lưu vệt Khối" để lưu thành tuyến đường<br>
+            • Click "🗑️ Xóa vệt Khối" để xóa vệt hiện tại
+          </div>
+        </div>
+      `;
+      
+      L.popup({
+        maxWidth: 400,
+        maxHeight: 600
+      })
+      .setLatLng(map.getCenter())
+      .setContent(infoContent)
+      .openOn(map);
+      
+      updateStatus('ℹ️ Đã hiển thị thông tin Khối');
+    }
+
+    // Hàm thay đổi loại icon Khối
+    function changeCaravanIconType() {
+      caravanIconType = document.getElementById('caravanIconType').value;
+      
+      // Cập nhật lại Khối người nếu đang hiển thị
+      if (caravanAnimation) {
+        // Cập nhật loại icon trong class CaravanAnimation
+        caravanAnimation.setCaravanIconType(caravanIconType);
+        
+        // Đảm bảo số lượng người được giữ nguyên
+        const sizeInput = document.getElementById('caravanSize');
+        const size = parseInt(sizeInput.value);
+        caravanAnimation.setCaravanSize(size);
+        
+        const currentPosition = caravanAnimation.getCaravanPosition();
+        if (currentPosition) {
+          const safeLatLng = createSafeLatLng(currentPosition);
+          if (safeLatLng) {
+            caravanAnimation.createCaravan(safeLatLng);
+            
+            // Cập nhật icon di chuyển nếu đang di chuyển
+            if (caravanAnimation.isCaravanMoving) {
+              caravanAnimation.createMovingIcon();
+            }
+            
+            updateStatus(`Đã thay đổi loại icon Khối: ${getCaravanIconTypeName()} (${size} người)`);
+          }
+        }
+      }
+    }
+
+    // Hàm lấy tên loại icon Khối
+    function getCaravanIconTypeName() {
+      const typeNames = {
+        person: 'Người đi bộ',
+        group: 'Nhóm người',
+        family: 'Gia đình',
+        students: 'Học sinh',
+        tourists: 'Du lịch',
+        workers: 'Công nhân',
+        soldiers: 'Bộ đội',
+        doctors: 'Bác sĩ',
+        teachers: 'Giáo viên',
+        car: 'Xe hơi',
+        taxi: 'Taxi',
+        bicycle: 'Xe đạp',
+        motorcycle: 'Xe máy',
+        bike: 'Xe máy điện',
+        bus: 'Xe buýt',
+        truck: 'Xe tải',
+        van: 'Xe tải nhỏ',
+        delivery: 'Giao hàng',
+        ambulance: 'Xe cứu thương',
+        police: 'Xe cảnh sát',
+        fire: 'Xe cứu hỏa',
+        train: 'Tàu hỏa',
+        boat: 'Thuyền',
+        helicopter: 'Máy bay trực thăng',
+        plane: 'Máy bay'
+      };
+      return typeNames[caravanIconType] || 'Người đi bộ';
+    }
+
+    // Hàm reset loại icon Khối
+    function resetCaravanIconType() {
+      caravanIconType = 'person';
+      document.getElementById('caravanIconType').value = 'person';
+      
+      if (caravanAnimation) {
+        caravanAnimation.setCaravanIconType(caravanIconType);
+        
+        // Đảm bảo số lượng người được giữ nguyên
+        const sizeInput = document.getElementById('caravanSize');
+        const size = parseInt(sizeInput.value);
+        caravanAnimation.setCaravanSize(size);
+        
+        const currentPosition = caravanAnimation.getCaravanPosition();
+        if (currentPosition) {
+          const safeLatLng = createSafeLatLng(currentPosition);
+          if (safeLatLng) {
+            caravanAnimation.createCaravan(safeLatLng);
+            
+            // Cập nhật icon di chuyển nếu đang di chuyển
+            if (caravanAnimation.isCaravanMoving) {
+              caravanAnimation.createMovingIcon();
+            }
+            
+            updateStatus(`🔄 Đã reset loại icon Khối về "Người đi bộ" (${size} người)`);
+          }
+        }
+      }
+    }
+
+    // Hàm tạo LatLng an toàn
+    function createSafeLatLng(coords) {
+      if (!coords || !Array.isArray(coords) || coords.length < 2) {
+        return null;
+      }
+      
+      const lat = parseFloat(coords[0]);
+      const lng = parseFloat(coords[1]);
+      
+      if (isNaN(lat) || isNaN(lng)) {
+        return null;
+      }
+      
+      return L.latLng(lat, lng);
+    }
 
   </script>
 </body>
