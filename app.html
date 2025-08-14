@@ -53,61 +53,7 @@
       transition: all 0.3s ease;
     }
     
-    /* Responsive cho điện thoại */
-    @media (max-width: 768px) {
-      .control-panel {
-        max-width: calc(100vw - 20px);
-        max-height: 80vh;
-        padding: 12px;
-        font-size: 14px;
-      }
-      
-      .control-panel h3 {
-        font-size: 16px;
-        margin-bottom: 12px;
-      }
-      
-      .input-group label {
-        font-size: 12px;
-      }
-      
-      .input-group input, .input-group select {
-        padding: 10px;
-        font-size: 14px;
-      }
-      
-      .btn {
-        padding: 10px 8px;
-        font-size: 11px;
-        min-width: 70px;
-      }
-      
-      .button-group {
-        gap: 3px;
-        margin: 8px 0;
-      }
-      
-      .map-style-selector {
-        top: 5px;
-        right: 5px;
-        padding: 8px;
-      }
-      
-      .map-style-selector select {
-        font-size: 12px;
-        padding: 6px;
-      }
-      
-
-      
-      .status-bar {
-        bottom: 5px;
-        right: 5px;
-        max-width: calc(100vw - 20px);
-        font-size: 11px;
-        padding: 6px 10px;
-      }
-    }
+    
     
     /* Ẩn control panel trên điện thoại khi không cần thiết */
     .control-panel.collapsed {
@@ -321,14 +267,7 @@
       border-radius: 4px;
     }
     
-    /* Responsive cho label trên mobile */
-    @media (max-width: 768px) {
-      .label-icon div {
-        font-size: 10px !important;
-        padding: 4px 8px !important;
-        min-width: 120px !important;
-      }
-    }
+    
     
     /* CSS cho smart positioning - ngăn chặn overlap */
     .smart-label {
@@ -585,40 +524,7 @@
       100% { transform: translateY(-3px); }
     }
     
-    /* Nút toggle controls cho điện thoại */
-    .toggle-controls {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 1002;
-      background: #007cbf;
-      color: white;
-      border: none;
-      border-radius: 50%;
-      width: 50px;
-      height: 50px;
-      font-size: 20px;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.3s ease;
-    }
     
-    @media (max-width: 768px) {
-      .toggle-controls {
-        display: flex;
-      }
-      
-      .control-panel {
-        left: -320px;
-      }
-      
-      .control-panel.show {
-        left: 10px;
-      }
-    }
     
     /* Animation cho người di chuyển */
     .person-walking {
@@ -834,7 +740,7 @@
     </div>
     
     <div class="button-group">
-      <button class="btn btn-primary" onclick="toggleAutoFit()" id="autoFitBtn">🔧 Tự động thu nhỏ (TẮT)</button>
+      <button class="btn btn-success" onclick="toggleAutoFit()" id="autoFitBtn">🔧 Tự động thu nhỏ (BẬT)</button>
     </div>
     
     <div class="button-group">
@@ -1102,7 +1008,12 @@
     let allRoutesVisible = false; // Trạng thái hiển thị tất cả tuyến đường
     let allRoutePolylines = []; // Mảng lưu tất cả polyline của tuyến đường
     let directionsControl = null; // Điều khiển chỉ đường
-    let autoFitEnabled = false; // Chế độ tự động thu nhỏ giao diện
+    let directionsMarker = null; // Icon di chuyển theo tuyến chỉ đường
+    let directionsAnimTimer = null; // Timer animation
+    let directionsAnimIndex = 0; // Chỉ số hiện tại
+    let directionsAnimCoords = []; // Tập toạ độ của tuyến
+    let directionsAnimSpeedMs = 40; // Tốc độ animation (ms mỗi điểm)
+    let autoFitEnabled = true; // Chế độ tự động thu nhỏ giao diện
     let highPerformanceMode = true; // Chế độ hiệu suất cao
     
     // Biến cho biểu tượng người di chuyển tạo vệt
@@ -1254,51 +1165,7 @@
 
           updateStatus(`✅ Đã tải sẵn ${allRoutes.length} tuyến đường từ agents.json (đang ẩn mặc định)`);
           
-          // Hiển thị thông tin tổng quan
-          const totalDistance = allRoutes.reduce((sum, route) => sum + route.distance, 0);
-          const infoContent = `
-            <div style="min-width: 350px; padding: 15px;">
-              <h4 style="margin: 0 0 15px 0; color: #28a745; border-bottom: 2px solid #28a745; padding-bottom: 8px;">
-                🎯 Đã tải sẵn tuyến đường
-              </h4>
-              
-              <div style="margin-bottom: 15px; padding: 10px; background: #e8f5e8; border-radius: 5px;">
-                <h5 style="margin: 0 0 10px 0; color: #2e7d32;">📊 Thông tin tổng quan</h5>
-                <p style="margin: 5px 0;"><strong>Số tuyến đường:</strong> ${allRoutes.length}</p>
-                <p style="margin: 5px 0;"><strong>Tổng khoảng cách:</strong> ${totalDistance.toFixed(2)} km</p>
-                <p style="margin: 5px 0;"><strong>Nguồn dữ liệu:</strong> agents.json</p>
-                <p style="margin: 5px 0;"><strong>Thời gian tải:</strong> ${new Date().toLocaleString()}</p>
-              </div>
-              
-              <div style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
-                <h5 style="margin: 0 0 10px 0; color: #6c757d;">🗺️ Danh sách tuyến đường</h5>
-                ${allRoutes.map((route, index) => `
-                  <div style="margin: 5px 0; padding: 5px; background: white; border-radius: 3px; border-left: 3px solid ${route.color};">
-                    <div style="font-weight: 600; font-size: 12px; color: ${route.color};">${index + 1}. ${route.name}</div>
-                    <div style="font-size: 11px; color: #666;">${route.distance.toFixed(2)} km • ${route.blockName}</div>
-                  </div>
-                `).join('')}
-              </div>
-              
-              <div style="padding: 10px; background: #fff3cd; border-radius: 5px; border-left: 4px solid #ffc107;">
-                <strong>💡 Hướng dẫn:</strong><br>
-                • Sử dụng dropdown "Chọn tuyến đường" để chuyển đổi giữa các tuyến<br>
-                • Click "🗺️ Hiển thị tất cả tuyến" để xem tất cả tuyến đường<br>
-                • Sử dụng "🎯 Xem tuyến đường" để thu nhỏ giao diện theo tuyến hiện tại
-              </div>
-            </div>
-          `;
-          
-          // Hiển thị popup thông tin
-          setTimeout(() => {
-            L.popup({
-              maxWidth: 400,
-              maxHeight: 600
-            })
-            .setLatLng(map.getCenter())
-            .setContent(infoContent)
-            .openOn(map);
-          }, 1000);
+          // Bỏ hiển thị popup hướng dẫn sau khi tải
           
         } else {
           console.log('File agents.json không có dữ liệu tuyến đường');
@@ -1348,12 +1215,6 @@
           <p style="margin: 8px 0; font-size: 13px;"><strong>🚦 Trạng thái:</strong> ${isPersonMoving ? 'Đang di chuyển' : 'Đứng yên'}</p>
           <p style="margin: 8px 0; font-size: 13px;"><strong>📏 Độ dài vệt:</strong> ${personTrail.length} điểm</p>
           <p style="margin: 8px 0; font-size: 13px;"><strong>🎨 Màu vệt:</strong> <span style="color: ${trailColor}; font-weight: bold;">${trailColor}</span></p>
-          <div style="margin-top: 12px; padding: 10px; background: #e8f5e8; border-radius: 5px; font-size: 12px; color: #2e7d32; border-left: 4px solid #4CAF50;">
-            <strong>💡 Hướng dẫn:</strong><br>
-            • Kéo biểu tượng để di chuyển<br>
-            • Vệt sẽ được tạo theo đường đi<br>
-            • Sử dụng nút "▶️ Bắt đầu di chuyển" để tự động
-          </div>
         </div>
       `);
       
@@ -1993,7 +1854,7 @@
         return `
           <div class="smart-label triangle" style="--label-color: ${targetColor};">
             <div class="label-connector" style="top: 50%; left: ${connectorLeft}; width: ${connectorLength}px; transform: translateY(-50%);"></div>
-            <div class="label-content" style="left: ${position.x}px; top: ${position.y}px; transform: translate(-50%, -50%);" onclick="showTargetInfoFromLabel(this, '${targetName}', '${targetColor}')" title="Click để xem thông tin chi tiết">
+            <div class="label-content" style="left: ${position.x}px; top: ${position.y}px; transform: translate(-50%, -50%);" onclick="showTargetInfoFromLabel(this, '${targetName}', '${targetColor}')">
               <div style="display: inline-flex; align-items: center; gap: 6px;">
                 <div style="background: ${targetColor}; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${labelNumber}</div>
                 <span>${targetName}</span>
@@ -2005,7 +1866,7 @@
         return `
           <div class="smart-label rectangle" style="--label-color: ${targetColor};">
             <div class="label-connector" style="top: 50%; left: ${connectorLeft}; width: ${connectorLength}px; transform: translateY(-50%);"></div>
-            <div class="label-content" style="left: ${position.x}px; top: ${position.y}px; transform: translate(-50%, -50%);" onclick="showTargetInfoFromLabel(this, '${targetName}', '${targetColor}')" title="Click để xem thông tin chi tiết">
+            <div class="label-content" style="left: ${position.x}px; top: ${position.y}px; transform: translate(-50%, -50%);" onclick="showTargetInfoFromLabel(this, '${targetName}', '${targetColor}')">
               <div style="display: inline-flex; align-items: center; gap: 6px;">
                 <div style="background: ${targetColor}; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${labelNumber}</div>
                 <span>${targetName}</span>
@@ -3780,7 +3641,7 @@
         }
         
         // Tự động điều chỉnh view khi thêm điểm mới (chỉ khi bật auto-fit và không ở chế độ hiệu suất cao)
-        if (currentRoute.length >= 2 && autoFitEnabled && !highPerformanceMode) {
+        if (currentRoute.length >= 2 && autoFitEnabled) {
           // Sử dụng debounce để tránh gọi quá nhiều lần
           clearTimeout(window.autoFitTimeout);
           window.autoFitTimeout = setTimeout(() => {
@@ -5132,6 +4993,8 @@
           const coordinates = route.coordinates.map(c => [c.lat, c.lng]);
           const bounds = L.latLngBounds(coordinates);
           map.fitBounds(bounds, { padding: [40, 40] });
+
+          startDirectionsAnimation(coordinates);
         });
         
         updateStatus('🧭 Đã tìm chỉ đường');
@@ -5145,6 +5008,47 @@
       if (directionsControl) {
         map.removeControl(directionsControl);
         directionsControl = null;
+      }
+      stopDirectionsAnimation();
+      if (directionsMarker) {
+        map.removeLayer(directionsMarker);
+        directionsMarker = null;
+      }
+    }
+
+    function startDirectionsAnimation(coords) {
+      stopDirectionsAnimation();
+      directionsAnimCoords = Array.isArray(coords) ? coords : [];
+      if (directionsAnimCoords.length === 0) return;
+
+      // Tạo marker nếu chưa có
+      if (!directionsMarker) {
+        const movingIcon = L.divIcon({
+          className: 'label-icon',
+          html: `<div style="background:#007bff;width:18px;height:18px;border-radius:50%;border:3px solid white;box-shadow:0 4px 12px rgba(0,0,0,0.5);"></div>`,
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+        directionsMarker = L.marker(directionsAnimCoords[0], { icon: movingIcon, pane: 'labelsPane' }).addTo(map);
+      } else {
+        directionsMarker.setLatLng(directionsAnimCoords[0]);
+      }
+
+      directionsAnimIndex = 0;
+      directionsAnimTimer = setInterval(() => {
+        directionsAnimIndex++;
+        if (directionsAnimIndex >= directionsAnimCoords.length) {
+          stopDirectionsAnimation();
+          return;
+        }
+        directionsMarker.setLatLng(directionsAnimCoords[directionsAnimIndex]);
+      }, directionsAnimSpeedMs);
+    }
+
+    function stopDirectionsAnimation() {
+      if (directionsAnimTimer) {
+        clearInterval(directionsAnimTimer);
+        directionsAnimTimer = null;
       }
     }
 
